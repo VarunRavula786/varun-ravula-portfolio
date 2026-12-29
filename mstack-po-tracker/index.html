@@ -544,6 +544,31 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
       </div>
       <button type="button" onClick="{{closeChat}}" aria-label="Close assistant" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E3E6EB; background: #fff; cursor: pointer; flex: none">✕</button>
     </div>
+    <div style="display: flex; gap: 8px; padding: 8px 16px; border-bottom: 1px solid #EEF0F3">
+      <button type="button" onClick="{{newChat}}" style="height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer">+ New chat</button>
+      <button type="button" onClick="{{toggleHist}}" style="height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; font-size: 12px; font-weight: 600; cursor: pointer">{{histLabel}}</button>
+    </div>
+    <template data-if value="{{chatHist}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; background: #FAFBFC">
+        <div style="font-size: 12px; color: #5B6270">Chats are saved in this browser only.</div>
+        <template data-if value="{{histEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size: 13px; color: #5B6270; padding: 16px 0">No saved chats yet.</div>
+        </template>
+        <template data-for list="{{histList}}" as="h" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 8px 10px">
+            <button type="button" onClick="{{h.open}}" style="flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; cursor: pointer; padding: 2px 0; color: #14171C">
+              <span style="display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{h.title}}</span>
+              <span style="display: block; font-size: 11px; color: #5B6270; margin-top: 2px">{{h.when}}</span>
+            </button>
+            <button type="button" onClick="{{h.remove}}" aria-label="Delete chat" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #F3C3A4; background: #fff; color: #B4410B; font-size: 12px; cursor: pointer; flex: none">Delete</button>
+          </div>
+        </template>
+        <template data-if value="{{histAny}}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{clearChats}}" style="align-self: flex-start; margin-top: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #F3C3A4; background: #fff; color: #B4410B; font-size: 12px; font-weight: 600; cursor: pointer">Clear all chats</button>
+        </template>
+      </div>
+    </template>
+    <template data-if value="{{chatLive}}" hint-placeholder-val="{{ true }}">
     <div id="chat-log" style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFC">
       <template data-if value="{{chatEmpty}}" hint-placeholder-val="{{ true }}">
         <div style="font-size: 13px; color: #5B6270; margin-bottom: 2px">Try one of these:</div>
@@ -589,6 +614,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
       </label>
       <button type="button" onClick="{{sendChat}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #14171C; color: #fff; font-weight: 600; cursor: pointer">Send</button>
     </div>
+    </template>
   </section>
 </template>
 <template data-if value="{{showIntro}}" hint-placeholder-val="{{ false }}">
@@ -707,7 +733,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
 class Component extends window.DCLogic {
   constructor(props) {
     super(props);
-    this.state = { chatOpen: false, chatMsgs: [], chatDraft: '', chatBusy: false, ov: {}, showIntro: false, view: 'intro', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
+    this.state = { chatOpen: false, chatHist: false, chatId: 'c' + Date.now(), chats: this.loadChats(), chatMsgs: [], chatDraft: '', chatBusy: false, ov: {}, showIntro: false, view: 'intro', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
   }
   data() {
     return [
@@ -795,6 +821,19 @@ class Component extends window.DCLogic {
         { mark: '✓', text: 'Other labels match lot MS-L2614', style: 'color:#1E47C2' }],
       summary: 'D09 belongs to another order, D12 label unreadable; dispatch blocked, KEM alerted.',
       action: 'Alert sent to KEM and Harbor 3PL at 14:06 ET. "Shipped from MStack" blocked until reload is verified.', actionStyle: 'color:#B4410B' };
+  }
+  loadChats() { try { const v = JSON.parse(window.localStorage.getItem('mstack-po-chats') || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  saveChats(chats) { try { window.localStorage.setItem('mstack-po-chats', JSON.stringify(chats.slice(0, 30))); } catch (e) {} }
+  commitMsgs(msgs, extra) {
+    const st = this.state;
+    let chats = st.chats.filter(c => c.id !== st.chatId);
+    if (msgs.length) {
+      const first = msgs.find(m => m.role === 'user');
+      const title = first ? (first.text.length > 60 ? first.text.slice(0, 57) + '…' : first.text) : 'New chat';
+      chats = [{ id: st.chatId, title, at: Date.now(), msgs }].concat(chats);
+    }
+    this.saveChats(chats);
+    this.setState(Object.assign({ chatMsgs: msgs, chats }, extra || {}));
   }
   componentDidUpdate() { try { const el = document.getElementById('chat-log'); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} }
   renderVals() {
@@ -1124,16 +1163,16 @@ class Component extends window.DCLogic {
         }
       });
       const msgs = st.chatMsgs.slice(); msgs[idx] = Object.assign({}, msg, { applied: true });
-      const patch = { custom, names: nms, ov, chatMsgs: msgs };
+      const patch = { custom, names: nms, ov };
       if (target && st.view === 'detail') Object.assign(patch, { poId: target, expanded: true });
-      this.setState(patch);
+      this.commitMsgs(msgs, patch);
     };
     const sendChat = async (preset) => {
       const st = this.state;
       const text = (typeof preset === 'string' ? preset : st.chatDraft || '').trim();
       if (!text || st.chatBusy) return;
       const msgs = st.chatMsgs.concat([{ role: 'user', text }]);
-      this.setState({ chatMsgs: msgs, chatDraft: '', chatBusy: true });
+      this.commitMsgs(msgs, { chatDraft: '', chatBusy: true });
       let bot;
       try {
         const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1144,7 +1183,7 @@ class Component extends window.DCLogic {
       } catch (err) {
         bot = { role: 'assistant', text: 'I could not reach the assistant. It runs only on the live Vercel deployment' + (err && err.message ? ' (' + err.message + ').' : '.'), edits: [] };
       }
-      this.setState({ chatMsgs: this.state.chatMsgs.concat([bot]), chatBusy: false });
+      this.commitMsgs(this.state.chatMsgs.concat([bot]), { chatBusy: false });
     };
     out.notIntro = S.view !== 'intro';
     out.chatOpen = S.chatOpen; out.chatClosed = !S.chatOpen && S.view !== 'intro';
@@ -1155,6 +1194,21 @@ class Component extends window.DCLogic {
     out.chatKey = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } };
     out.sendChat = () => sendChat();
     out.chatEmpty = S.chatMsgs.length === 0;
+    out.chatHist = S.chatHist; out.chatLive = !S.chatHist;
+    out.histLabel = S.chatHist ? 'Back to chat' : 'History (' + S.chats.length + ')';
+    out.toggleHist = () => this.setState({ chatHist: !S.chatHist });
+    out.newChat = () => this.setState({ chatId: 'c' + Date.now(), chatMsgs: [], chatHist: false, chatDraft: '' });
+    out.histEmpty = S.chats.length === 0; out.histAny = S.chats.length > 0;
+    out.clearChats = () => { this.saveChats([]); this.setState({ chats: [], chatMsgs: [], chatId: 'c' + Date.now() }); };
+    out.histList = S.chats.map(c => {
+      const d = new Date(c.at);
+      return {
+        title: c.title, when: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' · ' + c.msgs.length + ' messages',
+        current: c.id === S.chatId,
+        open: () => this.setState({ chatId: c.id, chatMsgs: c.msgs, chatHist: false }),
+        remove: () => { const chats = S.chats.filter(x => x.id !== c.id); this.saveChats(chats); this.setState(c.id === S.chatId ? { chats, chatMsgs: [], chatId: 'c' + Date.now() } : { chats }); }
+      };
+    });
     out.chatSuggest = (S.view === 'detail'
       ? ['Why is ' + po.id + ' late?', 'What is still open in M5?', 'Add an action to M5: call the customer, owner Maria, due 16 Dec']
       : ['Which POs are delayed and why?', 'Which POs are at customs?', 'Who owns the most open actions?']).map(q => ({ text: q, pick: () => sendChat(q) }));
@@ -1164,7 +1218,7 @@ class Component extends window.DCLogic {
         isUser: x.role === 'user', isBot: x.role === 'assistant', text: x.text, hasText: !!x.text,
         hasEdits: pending, editLines: (x.edits || []).map(describe),
         apply: () => applyEdits(i),
-        dismiss: () => { const msgs = this.state.chatMsgs.slice(); msgs[i] = Object.assign({}, x, { dismissed: true }); this.setState({ chatMsgs: msgs }); },
+        dismiss: () => { const msgs = this.state.chatMsgs.slice(); msgs[i] = Object.assign({}, x, { dismissed: true }); this.commitMsgs(msgs); },
         hasNote: !!(x.applied || x.dismissed), note: x.applied ? 'Applied to the PO flow' : 'Change cancelled'
       };
     });
