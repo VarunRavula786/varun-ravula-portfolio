@@ -1130,13 +1130,14 @@ class Component extends window.DCLogic {
       }))
     });
     const describe = (e) => {
-      const ms = 'M' + e.milestone;
-      if (e.type === 'add_action') return 'Add "' + e.title + '" to ' + e.po + ' ' + ms + (e.owner ? ', owner ' + e.owner : '') + (e.due ? ', due ' + e.due : '') + (e.exception ? ' (exception)' : '');
-      if (e.type === 'rename_milestone') return 'Rename ' + e.po + ' ' + ms + ' to "' + e.name + '"';
+      const mi = (e.milestone | 0) - 1, ml = (names(e.po) || DEF)[mi];
+      const ms = 'M' + e.milestone + (ml ? ' - ' + ml : '');
+      if (e.type === 'add_action') return 'Add "' + e.title + '" to ' + e.po + ', ' + ms + (e.owner ? ', owner ' + e.owner : '') + (e.due ? ', due ' + e.due : '') + (e.exception ? ' (exception)' : '');
+      if (e.type === 'rename_milestone') return 'Rename ' + e.po + ', ' + ms + ' to "' + e.name + '"';
       if (e.type === 'update_action') {
         const parts = [];
         if (e.status) parts.push('status ' + e.status); if (e.owner) parts.push('owner ' + e.owner); if (e.due) parts.push('due ' + e.due);
-        return 'Update "' + e.action + '" in ' + e.po + ' ' + ms + ': ' + parts.join(', ');
+        return 'Update "' + e.action + '" in ' + e.po + ', ' + ms + ': ' + parts.join(', ');
       }
       return 'Unknown change';
     };
@@ -1210,7 +1211,7 @@ class Component extends window.DCLogic {
       };
     });
     out.chatSuggest = (S.view === 'detail'
-      ? ['Why is ' + po.id + ' late?', 'What is still open in M5?', 'Add an action to M5: call the customer, owner Maria, due 16 Dec']
+      ? ['Why is ' + po.id + ' late?', 'What is still open in M5 - ' + nm[4] + '?', 'Add an action to M5 - ' + nm[4] + ': call the customer, owner Maria, due 16 Dec']
       : ['Which POs are delayed and why?', 'Which POs are at customs?', 'Who owns the most open actions?']).map(q => ({ text: q, pick: () => sendChat(q) }));
     out.chatMsgs = S.chatMsgs.map((x, i) => {
       const pending = x.edits && x.edits.length > 0 && !x.applied && !x.dismissed;
