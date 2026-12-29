@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MStack PO Tracker — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#2B54D6}a:hover{color:#1E3FA8}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;min-width:600px}
+.t th{font-size:12px;font-weight:600;color:#5B6270;text-align:left;padding:10px 16px;border-bottom:1px solid #E3E6EB;background:#FAFBFC}
+.t td{padding:14px 16px;border-bottom:1px solid #EEF0F3;font-size:14px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.row-btn{all:unset;cursor:pointer;color:#14171C;font-weight:600}
+.row-btn:hover{color:#2B54D6;text-decoration:underline}
+button{font-family:inherit}
+@keyframes mspulse{0%{box-shadow:0 0 0 0 rgba(43,84,214,.55)}70%{box-shadow:0 0 0 14px rgba(43,84,214,0)}100%{box-shadow:0 0 0 0 rgba(43,84,214,0)}}
+input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid #CBD0D8;border-radius:6px;background:#fff;color:#14171C}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #14171C; min-height: 100vh; background-color: #F5F6F8; background-image: radial-gradient(#CDD2DA 1.2px, transparent 1.2px); background-size: 22px 22px">
+
+<header style="background: #14171C; color: #fff">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 28px; height: 28px; border-radius: 6px; background: #2B54D6; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">M</div>
+      <div style="font-weight: 600; font-size: 15px">MStack · PO Tracker</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #C9CED8">
+      <span>Sun, 13 Dec 2026</span>
+      <span style="padding: 4px 10px; border: 1px solid #3A3F4A; border-radius: 999px">KEM view · Ananya Rao</span>
+    </div>
+  </div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 64px; box-sizing: border-box">
+
+<template data-if value="{{isList}}" hint-placeholder-val="{{ true }}">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px">
+    <div>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Active purchase orders</h1>
+    </div>
+    <button type="button" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #2B54D6; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer">+ New PO</button>
+  </div>
+
+  <section aria-label="Summary" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+    <div style="background: #fff; border: 2px solid #3D4452; border-radius: 14px; padding: 18px 20px; display: flex; gap: 16px; align-items: center">
+      <div style="width: 52px; height: 52px; border-radius: 12px; background: #EEF0F3; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3D4452" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7"></path></svg>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: #5B6270; font-weight: 500">Active POs</div>
+        <div style="font-size: 36px; font-weight: 700; line-height: 1.1">{{sumActive}}</div>
+      </div>
+    </div>
+    <div style="background: #fff; border: 2px solid #2B54D6; border-radius: 14px; padding: 18px 20px; display: flex; gap: 16px; align-items: center">
+      <div style="width: 52px; height: 52px; border-radius: 12px; background: #EAF0FF; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B54D6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0.01 0 M12 7v5l3 2"></path></svg>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: #1E47C2; font-weight: 600">On time</div>
+        <div style="font-size: 36px; font-weight: 700; line-height: 1.1; color: #1E47C2">{{sumOnTime}}</div>
+      </div>
+    </div>
+    <div style="background: #fff; border: 2px solid #E0661F; border-radius: 14px; padding: 18px 20px; display: flex; gap: 16px; align-items: center">
+      <div style="width: 52px; height: 52px; border-radius: 12px; background: #FFF1E8; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B4410B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z M12 10v5 M12 18h.01"></path></svg>
+      </div>
+      <div>
+        <div style="font-size: 13px; color: #B4410B; font-weight: 600">Delayed</div>
+        <div style="font-size: 36px; font-weight: 700; line-height: 1.1; color: #B4410B">{{sumDelayed}}</div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="POs by milestone" style="margin-top: 16px; background: rgba(255,255,255,0.7); border: 1px solid #E3E6EB; border-radius: 14px; padding: 18px 20px 14px">
+    <div style="font-size: 13px; font-weight: 600; color: #5B6270; margin-bottom: 4px">Where the active POs are</div>
+    <div style="overflow-x: auto">
+      <div style="display: flex; align-items: flex-start; min-width: 900px; padding: 14px 16px 6px">
+        <template data-for list="{{stageCounts}}" as="s" hint-placeholder-count="5">
+          <div style="display: flex; align-items: flex-start; flex: 1">
+            <div style="display: flex; flex-direction: column; align-items: center; width: 156px; flex: none">
+              <div style="position: relative; width: 84px; height: 84px; border-radius: 16px; background: #fff; border: 2px solid {{s.border}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3D4452" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{s.icon}}"></path></svg>
+                <span style="font-size: 22px; font-weight: 700; line-height: 1">{{s.count}}</span>
+                <template data-if value="{{s.hasLate}}" hint-placeholder-val="{{ false }}">
+                  <span style="position: absolute; top: -10px; right: -12px; background: #E0661F; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px">{{s.late}} late</span>
+                </template>
+              </div>
+              <div style="font-size: 13px; font-weight: 600; text-align: center; line-height: 17px; margin-top: 10px; padding: 0 4px">{{s.name}}</div>
+              <div style="font-size: 12px; font-weight: 600; margin-top: 2px; {{s.lateStyle}}">{{s.lateText}}</div>
+            </div>
+            <template data-if value="{{s.notLast}}" hint-placeholder-val="{{ true }}">
+              <div aria-hidden="true" style="flex: 1; display: flex; align-items: center; margin-top: 38px; min-width: 24px">
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: #8A919D; flex: none"></span>
+                <span style="flex: 1; height: 2px; background: #B9BFC9"></span>
+                <span style="width: 8px; height: 8px; border-radius: 50%; background: #8A919D; flex: none"></span>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="PO list" style="margin-top: 28px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700">POs and current stage</h2>
+      <div role="group" aria-label="Filter" style="display: flex; gap: 6px; background: #EBEDF1; padding: 4px; border-radius: 8px">
+        <template data-for list="{{filters}}" as="f" hint-placeholder-count="3">
+          <button type="button" onClick="{{f.pick}}" style="border: 0; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; {{f.style}}">{{f.label}}</button>
+        </template>
+      </div>
+    </div>
+    <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 12px; overflow-x: auto">
+      <table class="t">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 30%">PO / Customer</th>
+            <th scope="col" style="width: 52%">Current milestone</th>
+            <th scope="col" style="width: 18%">Delay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template data-for list="{{rows}}" as="r" hint-placeholder-count="8">
+            <tr>
+              <td>
+                <button type="button" class="row-btn" onClick="{{r.open}}">{{r.id}}</button>
+                <div style="font-size: 13px; color: #5B6270; margin-top: 2px">{{r.customer}}</div>
+              </td>
+              <td>
+                <div style="font-weight: 500">{{r.stageText}}</div>
+                <div style="display: flex; gap: 4px; margin-top: 8px" aria-hidden="true">
+                  <template data-for list="{{r.dots}}" as="d" hint-placeholder-count="5">
+                    <span style="height: 6px; flex: 1; border-radius: 3px; {{d.style}}"></span>
+                  </template>
+                </div>
+              </td>
+              <td>
+                <span style="display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; {{r.delayStyle}}">{{r.delayText}}</span>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 13px; color: #5B6270; margin: 10px 0 0">Click a PO number to open its milestones and actions.</p>
+  </section>
+</template>
+
+<template data-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+  <a href="#" onClick="{{goBack}}" style="font-size: 14px; font-weight: 600; text-decoration: none">← Summary of All POs</a>
+
+  <section aria-label="PO header" style="margin-top: 14px; background: #fff; border: 1px solid #E3E6EB; border-radius: 12px; padding: 18px 24px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <button type="button" onClick="{{toggleHdr}}" aria-label="{{hdrLabel}}" title="{{hdrLabel}}" style="width: 34px; height: 34px; border-radius: 9px; border: 2px solid #3D4452; background: #fff; color: #14171C; font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; padding: 0; flex: none">{{hdrSym}}</button>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700">{{po.id}}</h1>
+      <span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; {{po.delayStyle}}">{{po.delayText}}</span>
+    </div>
+    <template data-if value="{{hdrOpen}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: flex-start; margin-top: 14px">
+        <div>
+          <div style="font-size: 15px">{{po.customer}} · {{po.loc}}</div>
+          <template data-if value="{{po.hasReason}}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: 10px; font-size: 13px; color: #B4410B; background: #FFF1E8; padding: 8px 12px; border-radius: 8px; display: inline-block">{{po.reason}}</div>
+          </template>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <div role="group" aria-label="View" style="display: flex; gap: 4px; background: #EBEDF1; padding: 4px; border-radius: 8px">
+            <button type="button" onClick="{{toFlow}}" style="border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; {{flowBtn}}">Flow</button>
+            <button type="button" onClick="{{toList}}" style="border: 0; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; {{listBtn}}">List</button>
+          </div>
+          <button type="button" onClick="{{toggleEdit}}" style="height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; font-weight: 600; font-size: 13px; cursor: pointer">{{editLabel}}</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #EEF0F3">
+        <div><div style="font-size: 12px; color: #5B6270">Product</div><div style="font-weight: 600; margin-top: 4px">{{po.product}}</div></div>
+        <div><div style="font-size: 12px; color: #5B6270">Quantity</div><div style="font-weight: 600; margin-top: 4px">{{po.qtyText}}</div></div>
+        <div><div style="font-size: 12px; color: #5B6270">Need-by date</div><div style="font-weight: 600; margin-top: 4px">{{po.needBy}}</div></div>
+        <div><div style="font-size: 12px; color: #5B6270">KEM (owner)</div><div style="font-weight: 600; margin-top: 4px">{{po.kem}}</div></div>
+        <div><div style="font-size: 12px; color: #5B6270">Vendor(s)</div><div style="font-weight: 600; margin-top: 4px">{{po.vendorText}}</div></div>
+      </div>
+    </template>
+  </section>
+
+  <template data-if value="{{isFlow}}" hint-placeholder-val="{{ true }}">
+    <template data-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top: 16px; background: #fff; border: 1px solid #E3E6EB; border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+        <template data-for list="{{ms}}" as="m" hint-placeholder-count="5">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">M{{m.num}}
+            <input value="{{m.name}}" onChange="{{m.rename}}" style="width: 200px">
+          </label>
+        </template>
+        <span style="font-size: 12px; color: #5B6270; padding-bottom: 10px">Max 5 milestones</span>
+      </div>
+    </template>
+    <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div style="flex: 999 1 640px; min-width: 0; border: 1px solid #DDE1E7; border-radius: 14px; background-color: #FAFBFC; background-image: radial-gradient(#C3C9D2 1.2px, transparent 1.2px); background-size: 22px 22px; overflow: auto">
+        <div style="position: relative; width: {{fw}}px; height: {{fh}}px">
+          <template data-for list="{{fconn}}" as="c" hint-placeholder-count="0">
+            <svg aria-hidden="true" width="{{c.w}}" height="{{c.h}}" viewBox="{{c.vb}}" style="position: absolute; left: {{c.x}}px; top: {{c.y}}px; overflow: visible"><path d="{{c.d}}" fill="none" stroke="{{c.color}}" stroke-width="2" stroke-dasharray="{{c.dash}}" stroke-linecap="round"></path></svg>
+          </template>
+          <template data-for list="{{fdots}}" as="p" hint-placeholder-count="0">
+            <span aria-hidden="true" style="position: absolute; left: {{p.x}}px; top: {{p.y}}px; width: 8px; height: 8px; border-radius: 50%; background: {{p.color}}"></span>
+          </template>
+          <button type="button" onClick="{{toggleAll}}" aria-label="{{expLabel}}" title="{{expLabel}}" style="position: absolute; left: 16px; top: 59px; width: 34px; height: 34px; border-radius: 9px; line-height: 1; cursor: pointer; padding: 0; font-size: 20px; font-weight: 700; {{expBtnStyle}}">{{expSym}}</button>
+          <template data-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
+            <div style="position: absolute; left: 12px; top: 124px; padding: 5px 10px; border-radius: 8px; background: #2B54D6; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; animation: mspulse 1.6s ease-out infinite">↑ Click + to open all actions</div>
+          </template>
+          <template data-for list="{{fnodes}}" as="n" hint-placeholder-count="5">
+            <button type="button" onClick="{{n.pick}}" style="position: absolute; left: {{n.x}}px; top: {{n.y}}px; width: 182px; height: 72px; box-sizing: border-box; padding: 0 12px; border-radius: 14px; background: #fff; border: 2px solid {{n.border}}; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; color: #14171C; {{n.selStyle}}">
+              <span style="width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; background: {{n.iconBg}}">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{n.iconColor}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>
+              </span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="font-size: 11px; font-weight: 700; color: #5B6270">{{n.num}}</span>
+                <span style="font-size: 13px; font-weight: 600; line-height: 16px">{{n.name}}</span>
+              </span>
+              <span style="position: absolute; top: -11px; right: 10px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; {{n.badge}}">{{n.badgeText}}</span>
+            </button>
+          </template>
+          <template data-for list="{{ftasks}}" as="t" hint-placeholder-count="0">
+            <button type="button" onClick="{{t.pick}}" style="position: absolute; left: {{t.x}}px; top: {{t.y}}px; width: 176px; height: {{t.h}}px; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; background: #fff; border: 2px {{t.bstyle}} {{t.border}}; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; overflow: hidden; color: #14171C; {{t.selStyle}}">
+              <span style="display: flex; justify-content: space-between; gap: 6px; width: 100%; font-size: 11px">
+                <span style="font-weight: 700; {{t.stColor}}">{{t.statusText}}</span>
+                <span style="color: #5B6270">{{t.due}}</span>
+              </span>
+              <span style="font-size: 13px; font-weight: 600; line-height: 17px">{{t.title}}</span>
+              <span style="font-size: 11px; color: #5B6270; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%">{{t.owner}}</span>
+              <template data-if value="{{t.isEx}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 700; color: #B4410B; background: #FFF1E8; padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">EXCEPTION · {{t.reason}}</span>
+              </template>
+              <template data-if value="{{t.isAi}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size: 10px; font-weight: 700; color: #1E47C2; background: #EAF0FF; padding: 2px 6px; border-radius: 4px">AI AGENT</span>
+              </template>
+              <template data-for list="{{t.subs}}" as="sb" hint-placeholder-count="0">
+                <span style="font-size: 11px; color: #3D4452; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%">↳ {{sb.title}} · <b style="{{sb.stColor}}">{{sb.statusText}}</b></span>
+              </template>
+            </button>
+          </template>
+          <template data-for list="{{fplus}}" as="pl" hint-placeholder-count="0">
+            <button type="button" onClick="{{pl.pick}}" aria-label="Add action to {{pl.label}}" style="position: absolute; left: {{pl.x}}px; top: {{pl.y}}px; width: 26px; height: 26px; border-radius: 6px; border: 1px solid #CBD0D8; background: #fff; color: #3D4452; font-size: 16px; line-height: 1; cursor: pointer; padding: 0">+</button>
+          </template>
+          <template data-for list="{{fout}}" as="o" hint-placeholder-count="0">
+            <div style="position: absolute; left: {{o.x}}px; top: {{o.y}}px; width: 236px; height: 80px; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; background: #fff; border: 2px {{o.bstyle}} {{o.border}}; display: flex; gap: 10px; align-items: center; {{o.dim}}">
+              <span style="width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex: none; background: {{o.iconBg}}">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{o.iconColor}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.icon}}"></path></svg>
+              </span>
+              <span style="display: flex; flex-direction: column">
+                <span style="font-size: 11px; font-weight: 700; {{o.tagStyle}}">{{o.tag}}</span>
+                <span style="font-size: 13px; font-weight: 600; line-height: 16px">{{o.title}}</span>
+                <span style="font-size: 11px; color: #5B6270">{{o.sub}}</span>
+              </span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <template data-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+        <aside aria-label="Details" style="position: fixed; top: 24px; right: 24px; width: 380px; max-width: calc(100vw - 48px); max-height: calc(100vh - 48px); overflow-y: auto; z-index: 40; background: #fff; border: 2px solid #3D4452; border-radius: 14px; padding: 18px; box-sizing: border-box; box-shadow: 0 16px 40px rgba(20,23,28,0.22)">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+            <div>
+              <div style="font-size: 12px; font-weight: 600; color: #5B6270">{{sel.kicker}}</div>
+              <div style="font-size: 17px; font-weight: 700; margin-top: 4px; line-height: 22px">{{sel.title}}</div>
+            </div>
+            <button type="button" onClick="{{closeSel}}" aria-label="Close details" style="border: 1px solid #E3E6EB; background: #fff; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; flex: none">✕</button>
+          </div>
+
+          <template data-if value="{{sel.isTask}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 14px; display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px">
+              <span style="color: #5B6270">Status</span><span><span style="padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; {{sel.chip}}">{{sel.statusText}}</span></span>
+              <span style="color: #5B6270">Owner</span><span style="font-weight: 500">{{sel.owner}}</span>
+              <span style="color: #5B6270">Deadline</span><span style="font-weight: 500">{{sel.due}}</span>
+              <span style="color: #5B6270">Evidence</span><span style="{{sel.evStyle}}">{{sel.evText}}</span>
+            </div>
+            <template data-if value="{{sel.isEx}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 12px; font-size: 12px; font-weight: 700; color: #B4410B; background: #FFF1E8; padding: 6px 10px; border-radius: 6px">Exception · {{sel.reason}}</div>
+            </template>
+            <template data-if value="{{sel.hasSubs}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 14px; font-size: 12px; font-weight: 600; color: #5B6270">Sub-actions</div>
+              <template data-for list="{{sel.subs}}" as="sb" hint-placeholder-count="2">
+                <div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #EEF0F3; font-size: 13px">
+                  <span>{{sb.title}} · {{sb.qty}}</span>
+                  <span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; {{sb.chip}}">{{sb.statusText}}</span>
+                </div>
+              </template>
+            </template>
+            <template data-if value="{{sel.hasAi}}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top: 14px; border: 1px solid {{sel.ai.border}}; border-radius: 10px; padding: 12px">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+                  <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; {{sel.ai.chip}}">{{sel.ai.verdict}}</span>
+                  <span style="font-size: 13px; color: #3D4452">{{sel.ai.summary}}</span>
+                </div>
+              </div>
+            </template>
+          </template>
+
+          <template data-if value="{{sel.isMs}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 14px; display: grid; grid-template-columns: 96px 1fr; gap: 10px; font-size: 13px">
+              <span style="color: #5B6270">Status</span><span><span style="padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; {{sel.chip}}">{{sel.statusText}}</span></span>
+              <span style="color: #5B6270">Planned</span><span style="font-weight: 500">{{sel.due}}</span>
+              <span style="color: #5B6270">Progress</span><span style="font-weight: 500">{{sel.rollup}}</span>
+            </div>
+            <div style="margin-top: 14px; font-size: 12px; font-weight: 600; color: #5B6270">Actions</div>
+            <template data-for list="{{sel.tasks}}" as="tk" hint-placeholder-count="3">
+              <div style="display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #EEF0F3; font-size: 13px">
+                <span>{{tk.title}}</span>
+                <span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; {{tk.chip}}">{{tk.statusText}}</span>
+              </div>
+            </template>
+            <button type="button" onClick="{{sel.startAdd}}" style="margin-top: 14px; border: 1px dashed #CBD0D8; background: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #2B54D6; cursor: pointer">+ Add action</button>
+          </template>
+
+          <template data-if value="{{sel.isAdd}}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Action
+                <input value="{{dTitle}}" onChange="{{onTitle}}" placeholder="e.g. Rebook delivery slot">
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Owner
+                <select value="{{dOwner}}" onChange="{{onOwner}}">
+                  <template data-for list="{{owners}}" as="o" hint-placeholder-count="6"><option value="{{o}}">{{o}}</option></template>
+                </select>
+              </label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Deadline
+                <input value="{{dDue}}" onChange="{{onDue}}">
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; font-size: 13px">
+                <input type="checkbox" checked="{{dEx}}" onChange="{{onEx}}"> Mark as exception
+              </label>
+              <div style="display: flex; gap: 8px">
+                <button type="button" onClick="{{saveTask}}" style="height: 38px; padding: 0 14px; border-radius: 8px; border: 0; background: #2B54D6; color: #fff; font-weight: 600; cursor: pointer">Add action</button>
+                <button type="button" onClick="{{closeSel}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; cursor: pointer">Cancel</button>
+              </div>
+            </div>
+          </template>
+        </aside>
+      </template>
+    </div>
+  </template>
+
+  <template data-if value="{{isListMode}}" hint-placeholder-val="{{ false }}">
+  <div style="margin-top: 16px; display: flex; gap: 8px; align-items: stretch">
+  <button type="button" onClick="{{toggleAll}}" aria-label="{{expLabel}}" title="{{expLabel}}" style="width: 44px; flex: none; border-radius: 10px; border: 2px solid #3D4452; background: #fff; color: #14171C; font-size: 20px; font-weight: 700; cursor: pointer; padding: 0">{{expSym}}</button>
+  <section aria-label="Milestone timeline" style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px">
+    <template data-for list="{{steps}}" as="st" hint-placeholder-count="5">
+      <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 10px; padding: 12px 14px; {{st.ring}}">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span style="width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; {{st.badge}}">{{st.mark}}</span>
+          <span style="font-size: 13px; font-weight: 600">{{st.name}}</span>
+        </div>
+        <div style="font-size: 12px; margin-top: 6px; {{st.subStyle}}">{{st.sub}}</div>
+      </div>
+    </template>
+  </section>
+  </div>
+
+  <section aria-label="Milestones and actions" style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px">
+    <template data-for list="{{ms}}" as="m" hint-placeholder-count="5">
+      <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 12px; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 18px; {{m.headBg}}">
+          <button type="button" onClick="{{m.toggle}}" aria-label="Show or hide actions" style="border: 0; background: transparent; cursor: pointer; font-size: 14px; width: 28px; height: 28px; color: #3D4452">{{m.caret}}</button>
+          <span style="font-size: 12px; font-weight: 700; color: #5B6270">M{{m.num}}</span>
+          <template data-if value="{{m.editing}}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5B6270">Name
+              <input value="{{m.name}}" onChange="{{m.rename}}" style="width: 260px">
+            </label>
+          </template>
+          <template data-if value="{{m.notEditing}}" hint-placeholder-val="{{ true }}">
+            <span style="font-size: 16px; font-weight: 600">{{m.name}}</span>
+          </template>
+          <span style="padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; {{m.chip}}">{{m.statusText}}</span>
+          <span style="margin-left: auto; font-size: 13px; color: #5B6270">{{m.rollup}} · planned {{m.due}}</span>
+        </div>
+        <template data-if value="{{m.open}}" hint-placeholder-val="{{ true }}">
+          <div style="border-top: 1px solid #EEF0F3">
+            <div style="display: grid; grid-template-columns: minmax(240px, 3fr) minmax(140px, 1.6fr) 90px minmax(160px, 1.8fr) 120px; gap: 12px; padding: 8px 18px 8px 58px; font-size: 12px; font-weight: 600; color: #5B6270; background: #FAFBFC; overflow-x: auto">
+              <span>Action</span><span>Owner</span><span>Deadline</span><span>Evidence</span><span>Status</span>
+            </div>
+            <template data-for list="{{m.tasks}}" as="t" hint-placeholder-count="3">
+              <div style="border-top: 1px solid #EEF0F3">
+                <div style="display: grid; grid-template-columns: minmax(240px, 3fr) minmax(140px, 1.6fr) 90px minmax(160px, 1.8fr) 120px; gap: 12px; align-items: center; padding: 12px 18px 12px 58px; font-size: 14px">
+                  <div>
+                    <div style="font-weight: 500">{{t.title}}</div>
+                    <template data-if value="{{t.isEx}}" hint-placeholder-val="{{ false }}">
+                      <span style="display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: #B4410B; background: #FFF1E8; padding: 2px 8px; border-radius: 4px">EXCEPTION · {{t.reason}}</span>
+                    </template>
+                    <template data-if value="{{t.isAi}}" hint-placeholder-val="{{ false }}">
+                      <span style="display: inline-block; margin-top: 4px; font-size: 11px; font-weight: 700; color: #1E47C2; background: #EAF0FF; padding: 2px 8px; border-radius: 4px">AI ACTION</span>
+                    </template>
+                  </div>
+                  <div style="color: #3D4452">{{t.owner}}</div>
+                  <div style="color: #3D4452">{{t.due}}</div>
+                  <div style="font-size: 13px; {{t.evStyle}}">{{t.evText}}</div>
+                  <div><span style="padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; {{t.chip}}">{{t.statusText}}</span></div>
+                </div>
+                <template data-for list="{{t.subs}}" as="sb" hint-placeholder-count="0">
+                  <div style="display: grid; grid-template-columns: minmax(240px, 3fr) minmax(140px, 1.6fr) 90px minmax(160px, 1.8fr) 120px; gap: 12px; align-items: center; padding: 8px 18px 8px 82px; font-size: 13px; background: #FCFCFD; border-top: 1px dashed #EEF0F3">
+                    <div style="color: #3D4452">↳ {{sb.title}}</div>
+                    <div style="color: #5B6270">{{sb.owner}}</div>
+                    <div style="color: #5B6270">{{sb.due}}</div>
+                    <div style="color: #5B6270">{{sb.qty}}</div>
+                    <div><span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; {{sb.chip}}">{{sb.statusText}}</span></div>
+                  </div>
+                </template>
+                <template data-if value="{{t.hasAi}}" hint-placeholder-val="{{ false }}">
+                  <div style="margin: 0 18px 14px 58px; border: 1px solid {{t.ai.border}}; border-radius: 10px; padding: 14px 16px; background: #FCFCFD">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+                      <span style="padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; {{t.ai.chip}}">{{t.ai.verdict}}</span>
+                      <span style="font-size: 13px; color: #3D4452">{{t.ai.summary}}</span>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </template>
+
+            <div style="border-top: 1px solid #EEF0F3; padding: 12px 18px 14px 58px">
+              <template data-if value="{{m.adding}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end">
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Action
+                    <input value="{{dTitle}}" onChange="{{onTitle}}" placeholder="e.g. Rebook delivery slot" style="width: 260px">
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Owner
+                    <select value="{{dOwner}}" onChange="{{onOwner}}">
+                      <template data-for list="{{owners}}" as="o" hint-placeholder-count="6"><option value="{{o}}">{{o}}</option></template>
+                    </select>
+                  </label>
+                  <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6270">Deadline
+                    <input value="{{dDue}}" onChange="{{onDue}}" style="width: 100px">
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; height: 38px">
+                    <input type="checkbox" checked="{{dEx}}" onChange="{{onEx}}"> Exception
+                  </label>
+                  <button type="button" onClick="{{saveTask}}" style="height: 38px; padding: 0 14px; border-radius: 8px; border: 0; background: #2B54D6; color: #fff; font-weight: 600; cursor: pointer">Add action</button>
+                  <button type="button" onClick="{{cancelAdd}}" style="height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; cursor: pointer">Cancel</button>
+                </div>
+              </template>
+              <template data-if value="{{m.notAdding}}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{m.startAdd}}" style="border: 1px dashed #CBD0D8; background: #fff; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; color: #2B54D6; cursor: pointer">+ Add action to M{{m.num}}</button>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+  </section>
+  <p style="font-size: 13px; color: #5B6270; margin: 12px 0 0">Up to 5 milestones per PO. Use "Edit milestones" to rename them; actions and owners are set by the KEM.</p>
+  </template>
+</template>
+
+</main>
+<template data-if value="{{showIntro}}" hint-placeholder-val="{{ false }}">
+  <div style="position: fixed; inset: 0; background: rgba(20,23,28,0.45); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50">
+    <div role="dialog" aria-modal="true" aria-labelledby="intro-title" style="position: relative; width: 100%; max-width: 460px; background: #fff; border-radius: 16px; border: 2px solid #3D4452; padding: 28px 28px 24px; box-sizing: border-box; box-shadow: 0 20px 50px rgba(0,0,0,0.25)">
+      <button type="button" onClick="{{closeIntro}}" aria-label="Close" style="position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 8px; border: 1px solid #E3E6EB; background: #fff; font-size: 16px; cursor: pointer">✕</button>
+      <div style="display: flex; gap: 6px; margin-bottom: 16px" aria-hidden="true">
+        <span style="padding: 4px 9px; border-radius: 8px; border: 2px solid #3D4452; font-size: 12px; font-weight: 700">M1</span>
+        <span style="padding: 4px 9px; border-radius: 8px; border: 2px solid #3D4452; font-size: 12px; font-weight: 700">M2</span>
+        <span style="padding: 4px 9px; border-radius: 8px; border: 2px solid #3D4452; font-size: 12px; font-weight: 700">M3</span>
+        <span style="padding: 4px 9px; border-radius: 8px; border: 2px solid #3D4452; font-size: 12px; font-weight: 700">M4</span>
+        <span style="padding: 4px 9px; border-radius: 8px; border: 2px solid #3D4452; font-size: 12px; font-weight: 700">M5</span>
+      </div>
+      <p id="intro-title" style="margin: 0; font-size: 18px; font-weight: 600; line-height: 26px; padding-right: 24px">M1, M2, M3, M4, M5 indicates customizable milestones along the journey of a PO.</p>
+      <button type="button" onClick="{{closeIntro}}" style="margin-top: 22px; height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #2B54D6; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer">Close</button>
+    </div>
+  </div>
+</template>
+</div>
+</template>
+<script>
+(function(){
+  const ROOT = document.getElementById('app');
+  const TPL = document.getElementById('tpl');
+  function lookup(path, scopes){
+    path = path.trim();
+    if (path === 'true') return true; if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    const parts = path.split('.');
+    for (let i = scopes.length - 1; i >= 0; i--) {
+      const sc = scopes[i];
+      if (sc && Object.prototype.hasOwnProperty.call(sc, parts[0])) {
+        let v = sc[parts[0]];
+        for (let k = 1; k < parts.length; k++) v = v == null ? undefined : v[parts[k]];
+        return v;
+      }
+    }
+    return undefined;
+  }
+  const WHOLE = /^\s*\{\{([^}]+)\}\}\s*$/;
+  function interp(str, scopes){
+    return str.replace(/\{\{([^}]+)\}\}/g, (_, p) => { const v = lookup(p, scopes); return v == null ? '' : String(v); });
+  }
+  function renderNodes(nodes, scopes, parent){
+    nodes.forEach(n => renderNode(n, scopes, parent));
+  }
+  function renderNode(n, scopes, parent){
+    if (n.nodeType === 3) { parent.appendChild(document.createTextNode(interp(n.nodeValue, scopes))); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName.toLowerCase();
+    if (tag === 'template' && n.hasAttribute('data-if')) {
+      const m = (n.getAttribute('value') || '').match(WHOLE);
+      if (m && lookup(m[1], scopes)) renderNodes(Array.from(n.content.childNodes), scopes, parent);
+      return;
+    }
+    if (tag === 'template' && n.hasAttribute('data-for')) {
+      const m = (n.getAttribute('list') || '').match(WHOLE);
+      const list = (m && lookup(m[1], scopes)) || [];
+      const as = n.getAttribute('as') || 'item';
+      list.forEach((item, i) => renderNodes(Array.from(n.content.childNodes), scopes.concat([{ [as]: item, $index: i }]), parent));
+      return;
+    }
+    const el = n.namespaceURI && n.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+      ? document.createElementNS(n.namespaceURI, n.tagName) : document.createElement(n.tagName);
+    for (const a of Array.from(n.attributes)) {
+      const name = a.name, val = a.value;
+      if (name.startsWith('hint-')) continue;
+      if (name.startsWith('on')) {
+        const m = val.match(WHOLE); const fn = m && lookup(m[1], scopes);
+        if (typeof fn !== 'function') continue;
+        let ev = name.slice(2);
+        if (ev === 'change' && tag === 'input' && (n.getAttribute('type') || 'text') !== 'checkbox') ev = 'input';
+        el.addEventListener(ev, fn);
+        continue;
+      }
+      const m = val.match(WHOLE);
+      if (name === 'checked') { el.checked = !!(m ? lookup(m[1], scopes) : true); continue; }
+      if (name === 'value' && (tag === 'input' || tag === 'select' || tag === 'option')) {
+        const v = m ? lookup(m[1], scopes) : val; el.setAttribute('value', v == null ? '' : v);
+        if (tag !== 'option') el.__value = v == null ? '' : String(v);
+        continue;
+      }
+      el.setAttribute(name, m ? (lookup(m[1], scopes) ?? '') : interp(val, scopes));
+    }
+    renderNodes(Array.from(n.childNodes), scopes, el);
+    if (el.__value !== undefined) el.value = el.__value;
+    parent.appendChild(el);
+  }
+  window.DCLogic = class { constructor(props){ this.props = props || {}; this.state = {}; }
+    setState(patch){ this.state = Object.assign({}, this.state, typeof patch === 'function' ? patch(this.state) : patch); schedule(); } };
+  let comp, pending = false;
+  function schedule(){ if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } }
+  function draw(){
+    // remember focus and scroll positions
+    const all = ROOT.querySelectorAll('*');
+    const act = document.activeElement; let fIdx = -1, sel = null;
+    const scrolls = [];
+    all.forEach((e, i) => { if (e === act) { fIdx = i; try { sel = [e.selectionStart, e.selectionEnd]; } catch (x) {} }
+      if (e.scrollLeft || e.scrollTop) scrolls.push([i, e.scrollLeft, e.scrollTop]); });
+    const wy = window.scrollY;
+    const vals = comp.renderVals();
+    const frag = document.createDocumentFragment();
+    renderNodes(Array.from(TPL.content.childNodes), [vals], frag);
+    ROOT.replaceChildren(frag);
+    const now = ROOT.querySelectorAll('*');
+    scrolls.forEach(([i, l, t]) => { if (now[i]) { now[i].scrollLeft = l; now[i].scrollTop = t; } });
+    if (fIdx >= 0 && now[fIdx] && now[fIdx].focus) { now[fIdx].focus(); if (sel && sel[0] != null) try { now[fIdx].setSelectionRange(sel[0], sel[1]); } catch (x) {} }
+    window.scrollTo(0, wy);
+  }
+  window.__start = function(C){ comp = new C({}); draw(); };
+})();
+</script>
+<script>
+
+class Component extends window.DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { showIntro: true, view: 'detail', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
+  }
+  data() {
+    return [
+      { id: 'MS-2611', customer: 'Halcyon Pharma', loc: 'Newark, NJ', product: 'Metformin HCl USP', qty: 4000, pack: '160 × 25 kg drums', needBy: '08 Jan 2027', kem: 'Ananya Rao', stage: 2, done: 1, delay: 4,
+        reason: 'Vessel rolled to next sailing. Port ETA moved from 10 Dec to 14 Dec.',
+        vendors: [{ name: 'Sharda Chemicals', qty: 4000, ready: true, shipped: true }],
+        due: ['20 Nov', '02 Dec', '10 Dec', '17 Dec', '06 Jan'],
+        ex: [{ m: 2, title: 'Rebook customs agent for new ETA', owner: 'Maria · Logistics US', due: '14 Dec', reason: 'Vessel delay', st: 'active' }] },
+      { id: 'MS-2604', customer: 'Northbridge Labs', loc: 'Durham, NC', product: 'Paracetamol API', qty: 2500, pack: '100 × 25 kg drums', needBy: '16 Dec 2026', kem: 'Ananya Rao', stage: 4, done: 2, delay: 0,
+        vendors: [{ name: 'Vapi Organics', qty: 2500, ready: true, shipped: true }], due: ['28 Oct', '09 Nov', '27 Nov', '05 Dec', '16 Dec'], ai: 'pass' },
+      { id: 'MS-2617', customer: 'Veridian Generics', loc: 'Long Island, NY', product: 'Microcrystalline Cellulose', qty: 6000, pack: '240 × 25 kg bags', needBy: '22 Jan 2027', kem: 'Karthik Iyer', stage: 1, done: 0, delay: 6,
+        reason: 'Split order: Krishna Excipients slipped production; 3,000 kg not ready.',
+        vendors: [{ name: 'Nandi Pharma Chem', qty: 3000, ready: true, shipped: false }, { name: 'Krishna Excipients', qty: 3000, ready: false, shipped: false, late: true }],
+        due: ['25 Nov', '07 Dec', '02 Jan', '08 Jan', '20 Jan'],
+        ex: [{ m: 1, title: 'Get revised ready date from Krishna Excipients', owner: 'Rahul · Procurement', due: '14 Dec', reason: 'Vendor delay', st: 'overdue' }] },
+      { id: 'MS-2620', customer: 'Cardale Therapeutics', loc: 'King of Prussia, PA', product: 'Povidone K30', qty: 1200, pack: '48 × 25 kg drums', needBy: '05 Feb 2027', kem: 'Meera Joshi', stage: 0, done: 1, delay: 0,
+        vendors: [{ name: 'Sharda Chemicals', qty: 1200, ready: false, shipped: false }], due: ['15 Dec', '06 Jan', '24 Jan', '29 Jan', '04 Feb'] },
+      { id: 'MS-2598', customer: 'Halcyon Pharma', loc: 'Newark, NJ', product: 'Magnesium Stearate', qty: 800, pack: '40 × 20 kg drums', needBy: '18 Dec 2026', kem: 'Ananya Rao', stage: 3, done: 1, delay: 2,
+        reason: 'Relabelling backlog at Harbor 3PL; label print run delayed.',
+        vendors: [{ name: 'Vapi Organics', qty: 800, ready: true, shipped: true }], due: ['30 Oct', '12 Nov', '01 Dec', '11 Dec', '17 Dec'],
+        ex: [{ m: 3, title: 'Approve reprint of MStack labels', owner: 'Ananya Rao (KEM)', due: '13 Dec', reason: 'Label issue', st: 'active' }] },
+      { id: 'MS-2622', customer: 'Pinecrest Pharma', loc: 'Columbus, OH', product: 'Sodium Starch Glycolate', qty: 1500, pack: '60 × 25 kg drums', needBy: '28 Jan 2027', kem: 'Meera Joshi', stage: 1, done: 1, delay: 0,
+        vendors: [{ name: 'Nandi Pharma Chem', qty: 1500, ready: true, shipped: false }], due: ['02 Dec', '18 Dec', '07 Jan', '14 Jan', '26 Jan'] },
+      { id: 'MS-2609', customer: 'Lumen Rx', loc: 'Princeton, NJ', product: 'Lactose Monohydrate', qty: 5000, pack: '200 × 25 kg bags', needBy: '31 Dec 2026', kem: 'Karthik Iyer', stage: 2, done: 0, delay: 0,
+        vendors: [{ name: 'Krishna Excipients', qty: 5000, ready: true, shipped: true }], due: ['10 Nov', '24 Nov', '16 Dec', '22 Dec', '30 Dec'] },
+      { id: 'MS-2614', customer: 'Redwood Formulations', loc: 'Irvine, CA', product: 'Croscarmellose Sodium', qty: 900, pack: '36 × 25 kg drums', needBy: '12 Dec 2026', kem: 'Ananya Rao', stage: 4, done: 1, delay: 1,
+        reason: 'AI photo check flagged a wrong drum; truck held and reloaded. Missed Friday 5 pm window.',
+        vendors: [{ name: 'Sharda Chemicals', qty: 900, ready: true, shipped: true }], due: ['21 Oct', '04 Nov', '24 Nov', '03 Dec', '12 Dec'], ai: 'fail',
+        ex: [{ m: 4, title: 'Reload truck and re-photograph', owner: 'Harbor 3PL · NJ', due: '12 Dec', reason: 'Wrong item loaded', st: 'done' },
+             { m: 4, title: 'Rebook delivery slot with customer', owner: 'Maria · Logistics US', due: '14 Dec', reason: 'Missed window', st: 'active' }] }
+    ];
+  }
+  tpl(po, m) {
+    const T = [
+      [{ t: 'Customer PO received & logged', o: 'KEM', ev: 'Customer PO' },
+       { t: 'Vendor PO sent to factory', o: 'Rahul · Procurement', ev: 'Vendor PO', split: 'sent' },
+       { t: 'Vendor PO acknowledged by factory', o: 'Rahul · Procurement', ev: 'Signed acknowledgement', split: 'ack' }],
+      [{ t: 'Stock ready at vendor', o: 'Rahul · Procurement', ev: 'Ready confirmation', split: 'ready' },
+       { t: 'Pre-shipment sample tested (India lab)', o: 'Sneha · QA', ev: 'Lab report + vendor CoA' },
+       { t: 'Export documents ready', o: 'Dev · Logistics IN', ev: 'Invoice, packing list' },
+       { t: 'Cargo loaded on vessel', o: 'Dev · Logistics IN', ev: 'Bill of lading', split: 'shipped' }],
+      [{ t: 'Arrival notice received', o: 'Maria · Logistics US', ev: 'Arrival notice' },
+       { t: 'Customs filed & duty paid', o: 'Clearpoint Customs (agent)', ev: 'Entry summary + duty receipt' },
+       { t: 'Container released from port', o: 'Maria · Logistics US', ev: 'Release order' }],
+      [{ t: 'Stock received at MStack warehouse', o: 'Harbor 3PL · NJ', ev: 'Goods receipt note' },
+       { t: 'Relabelled with MStack labels', o: 'Harbor 3PL · NJ', ev: 'Label log: vendor batch → MStack lot' }],
+      [{ t: 'Truck booked for delivery window', o: 'Maria · Logistics US', ev: 'Booking + delivery slot' },
+       { t: 'Loading photos verified', o: 'AI check', ev: 'Loading photos', ai: true },
+       { t: 'Weighbridge slip received', o: 'Harbor 3PL · NJ', ev: 'Weigh slip' },
+       { t: 'Final invoice raised', o: 'Finance', ev: 'Invoice' },
+       { t: 'Delivery acknowledged by customer', o: 'KEM', ev: 'Signed proof of delivery' }]
+    ];
+    return T[m];
+  }
+  stat(po, m, i) {
+    if (m < po.stage) return 'done';
+    if (m > po.stage) return 'upcoming';
+    if (i < po.done) return 'done';
+    if (i === po.done) return po.delay > 0 ? 'overdue' : 'active';
+    return 'open';
+  }
+  chip(s) {
+    return { done: 'background:#EEF0F3;color:#3D4452', active: 'background:#EAF0FF;color:#1E47C2', overdue: 'background:#FFF1E8;color:#B4410B',
+      open: 'background:#F5F6F8;color:#5B6270', upcoming: 'background:#fff;color:#5B6270;border:1px solid #E3E6EB' }[s];
+  }
+  label(s, po) {
+    return { done: '✓ Done', active: 'In progress', overdue: 'Overdue ' + (po ? po.delay : '') + 'd', open: 'To do', upcoming: 'Upcoming' }[s];
+  }
+  fmtKg(n) { return n.toLocaleString('en-US') + ' kg'; }
+  aiResult(kind) {
+    const ok = 'background:#E9EEF9;color:#14171C;border:2px solid #7C96E0';
+    const bad = 'background:#FFE4D2;color:#7A2A05;border:2px solid #E0661F';
+    if (kind === 'pass') {
+      const drums = Array.from({ length: 10 }, (_, i) => ({ id: 'D' + String(i + 1).padStart(2, '0'), label: 'MS-L2604 ✓', style: ok }));
+      return { verdict: 'PASS', chip: 'background:#EAF0FF;color:#1E47C2', border: '#C9D5F5', photos: 4, time: '12 Dec, 06:42 ET', drums,
+        checks: [{ mark: '✓', text: '10 of 10 drums visible = 10 on pick list', style: 'color:#1E47C2' }, { mark: '✓', text: 'All labels read MStack · Paracetamol API · lot MS-L2604', style: 'color:#1E47C2' },
+          { mark: '✓', text: 'No drums from other clients', style: 'color:#1E47C2' }, { mark: '✓', text: 'Labels intact, seal visible', style: 'color:#1E47C2' }],
+        summary: 'All 10 drums match the order; action closed automatically.', action: 'Action closed automatically with photos attached.', actionStyle: 'color:#1E47C2' };
+    }
+    const drums = Array.from({ length: 12 }, (_, i) => ({ id: 'D' + String(i + 1).padStart(2, '0'), label: i === 8 ? 'Not MStack label' : (i === 11 ? 'Not visible' : 'MS-L2614 ✓'), style: i === 8 || i === 11 ? bad : ok }));
+    return { verdict: 'FAIL · truck held', chip: 'background:#FFF1E8;color:#B4410B', border: '#F3C3A4', photos: 3, time: '11 Dec, 14:05 ET', drums,
+      checks: [{ mark: '✕', text: '12 drums on truck, pick list says 12, but only 11 are this order', style: 'color:#B4410B' },
+        { mark: '✕', text: 'D09: label reads another client’s product, not Croscarmellose Sodium', style: 'color:#B4410B' },
+        { mark: '!', text: 'D12: label not visible, asked warehouse for another angle', style: 'color:#B4410B' },
+        { mark: '✓', text: 'Other labels match lot MS-L2614', style: 'color:#1E47C2' }],
+      summary: 'D09 belongs to another order, D12 label unreadable; dispatch blocked, KEM alerted.',
+      action: 'Alert sent to KEM and Harbor 3PL at 14:06 ET. "Shipped from MStack" blocked until reload is verified.', actionStyle: 'color:#B4410B' };
+  }
+  renderVals() {
+    const S = this.state;
+    const POS = this.data();
+    const DEF = ['PO confirmed', 'Shipped from vendor', 'Arrived & cleared at US port', 'Received & relabelled at MStack', 'Delivered to customer'];
+    const ICONS = ['M6 3h9l4 4v14H6z M15 3v4h4 M9 12h7 M9 16h7', 'M3 21V10l6 4V10l6 4V6h6v15z M3 21h18', 'M3 15l2 5h14l2-5z M6 15V9h12v6 M12 9V4 M9 4h6',
+      'M3 12V4h8l10 10-8 8z M7.5 8.5h.01', 'M2 6h12v10H2z M14 10h4l4 4v2h-8z M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'];
+    const names = (id) => S.names[id] || DEF;
+    const delayStyle = (d) => d > 0 ? 'background:#FFF1E8;color:#B4410B' : 'background:#EAF0FF;color:#1E47C2';
+    const delayText = (d) => d > 0 ? d + (d === 1 ? ' day late' : ' days late') : 'On time';
+
+    const delayed = POS.filter(p => p.delay > 0);
+    const totalKg = POS.reduce((a, p) => a + p.qty, 0);
+    const out = {
+      isList: S.view === 'list', isDetail: S.view === 'detail',
+      sumActive: POS.length, sumOnTime: POS.length - delayed.length, sumDelayed: delayed.length,
+      sumOnTimePct: Math.round(100 * (POS.length - delayed.length) / POS.length) + '%',
+      sumAvgDelay: (delayed.reduce((a, p) => a + p.delay, 0) / delayed.length).toFixed(1),
+      sumMaxDelay: Math.max.apply(null, delayed.map(p => p.delay)),
+      sumQty: this.fmtKg(totalKg),
+      owners: ['Ananya Rao (KEM)', 'Rahul · Procurement', 'Sneha · QA', 'Dev · Logistics IN', 'Maria · Logistics US', 'Clearpoint Customs (agent)', 'Harbor 3PL · NJ'],
+      dTitle: S.dTitle, dOwner: S.dOwner, dDue: S.dDue, dEx: S.dEx,
+      onTitle: (e) => this.setState({ dTitle: e.target.value }),
+      onOwner: (e) => this.setState({ dOwner: e.target.value }),
+      onDue: (e) => this.setState({ dDue: e.target.value }),
+      onEx: (e) => this.setState({ dEx: e.target.checked }),
+      cancelAdd: () => this.setState({ adding: null }),
+      saveTask: () => {
+        if (!S.adding || !S.dTitle.trim()) return;
+        const key = S.adding;
+        const list = (S.custom[key] || []).concat([{ title: S.dTitle.trim(), owner: S.dOwner, due: S.dDue || '—', ex: S.dEx }]);
+        this.setState({ custom: Object.assign({}, S.custom, { [key]: list }), adding: null, dTitle: '', dDue: '', sel: null });
+      },
+      isFlow: S.mode === 'flow', isListMode: S.mode === 'list', editing: S.editing,
+      toFlow: () => this.setState({ mode: 'flow' }), toList: () => this.setState({ mode: 'list', sel: null }),
+      flowBtn: S.mode === 'flow' ? 'background:#fff;color:#14171C;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#5B6270',
+      listBtn: S.mode === 'list' ? 'background:#fff;color:#14171C;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#5B6270',
+      closeSel: () => this.setState({ sel: null, adding: null }),
+      showIntro: S.showIntro, closeIntro: () => this.setState({ showIntro: false }),
+      toggleHdr: () => this.setState({ hdrOpen: !S.hdrOpen }), hdrOpen: S.hdrOpen, hdrSym: S.hdrOpen ? '−' : '+',
+      hdrLabel: S.hdrOpen ? 'Hide PO details' : 'Show PO details',
+      toggleAll: () => this.setState({ expanded: !S.expanded, open: S.expanded ? {} : { 0: true, 1: true, 2: true, 3: true, 4: true } }),
+      expSym: S.expanded ? '−' : '+',
+      showHint: !S.expanded,
+      expBtnStyle: S.expanded ? 'border:2px solid #3D4452;background:#fff;color:#14171C' : 'border:2px solid #2B54D6;background:#2B54D6;color:#fff;animation:mspulse 1.6s ease-out infinite', expLabel: S.expanded ? 'Hide all actions and sub-actions' : 'Show all actions and sub-actions',
+      goBack: (e) => { if (e) e.preventDefault(); this.setState({ view: 'list', adding: null, editing: false, sel: null }); },
+      toggleEdit: () => this.setState({ editing: !S.editing }),
+      editLabel: S.editing ? 'Done editing' : 'Edit milestones'
+    };
+
+    out.stageCounts = DEF.map((n, m) => {
+      const at = POS.filter(p => p.stage === m);
+      const late = at.filter(p => p.delay > 0).length;
+      return { num: 'M' + (m + 1), name: n, count: at.length, lateText: late ? late + ' delayed' : 'all on time', lateStyle: late ? 'color:#B4410B' : 'color:#1E47C2',
+        late, hasLate: late > 0, notLast: m < 4, icon: ICONS[m], border: late ? '#E0661F' : (at.length ? '#2B54D6' : '#CBD0D8') };
+    });
+    out.filters = [['all', 'All (' + POS.length + ')'], ['ontime', 'On time (' + out.sumOnTime + ')'], ['delayed', 'Delayed (' + out.sumDelayed + ')']].map(([k, l]) => ({
+      label: l, pick: () => this.setState({ filter: k }),
+      style: S.filter === k ? 'background:#fff;color:#14171C;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#5B6270'
+    }));
+    const vis = POS.filter(p => S.filter === 'all' || (S.filter === 'delayed' ? p.delay > 0 : p.delay === 0))
+      .sort((a, b) => b.delay - a.delay);
+    out.rows = vis.map(p => {
+      const nm = names(p.id);
+      const tasks = this.tpl(p, p.stage);
+      const nt = tasks[Math.min(p.done, tasks.length - 1)];
+      return {
+        id: p.id, customer: p.customer, product: p.product, qtyText: this.fmtKg(p.qty) + (p.vendors.length > 1 ? ' · ' + p.vendors.length + ' vendors' : ''),
+        stageText: 'M' + (p.stage + 1) + ' · ' + nm[p.stage], needBy: p.needBy,
+        next: nt.t, nextOwner: (nt.o === 'KEM' ? p.kem + ' (KEM)' : nt.o) + ' · due ' + p.due[p.stage],
+        delayText: delayText(p.delay), delayStyle: delayStyle(p.delay),
+        dots: [0, 1, 2, 3, 4].map(i => ({ style: i < p.stage ? 'background:#3D4452' : (i === p.stage ? (p.delay > 0 ? 'background:#E0661F' : 'background:#2B54D6') : 'background:#E3E6EB') })),
+        open: () => this.setState({ view: 'detail', poId: p.id, open: { [p.stage]: true }, adding: null, editing: false, mode: 'flow', sel: null, expanded: false, hdrOpen: false })
+      };
+    });
+
+    const po = POS.find(p => p.id === S.poId) || POS[0];
+    const nm = names(po.id);
+    out.po = {
+      id: po.id, customer: po.customer, loc: po.loc, product: po.product, qtyText: this.fmtKg(po.qty) + ' · ' + po.pack, needBy: po.needBy, kem: po.kem,
+      vendorText: po.vendors.map(v => v.name).join(', '), delayText: delayText(po.delay), delayStyle: delayStyle(po.delay),
+      hasReason: !!po.reason, reason: po.reason || ''
+    };
+    out.steps = nm.map((n, m) => {
+      const s = m < po.stage ? 'done' : (m === po.stage ? (po.delay > 0 ? 'overdue' : 'active') : 'upcoming');
+      return {
+        name: n, mark: s === 'done' ? '✓' : String(m + 1),
+        badge: s === 'done' ? 'background:#3D4452;color:#fff' : s === 'overdue' ? 'background:#E0661F;color:#fff' : s === 'active' ? 'background:#2B54D6;color:#fff' : 'background:#EEF0F3;color:#5B6270',
+        ring: s === 'overdue' ? 'border-color:#E0661F;box-shadow:0 0 0 1px #E0661F' : s === 'active' ? 'border-color:#2B54D6;box-shadow:0 0 0 1px #2B54D6' : '',
+        sub: s === 'done' ? 'Completed' : s === 'upcoming' ? 'Planned ' + po.due[m] : (po.delay > 0 ? delayText(po.delay) + ' · planned ' + po.due[m] : 'In progress · due ' + po.due[m]),
+        subStyle: s === 'overdue' ? 'color:#B4410B;font-weight:600' : s === 'active' ? 'color:#1E47C2;font-weight:600' : 'color:#5B6270'
+      };
+    });
+
+    out.ms = nm.map((n, m) => {
+      const key = po.id + ':' + m;
+      const base = this.tpl(po, m).map((tk, i) => {
+        const st = this.stat(po, m, i);
+        let subs = [];
+        if (tk.split && po.vendors.length > 1) {
+          subs = po.vendors.map(v => {
+            let ss = st;
+            if (m === po.stage && st !== 'done') {
+              const flag = tk.split === 'ready' ? v.ready : tk.split === 'shipped' ? v.shipped : true;
+              ss = flag ? 'done' : (v.late ? 'overdue' : 'open');
+            }
+            return { title: v.name, owner: tk.o, due: po.due[m], qty: this.fmtKg(v.qty), st: ss, chip: this.chip(ss), statusText: this.label(ss, po) };
+          });
+        }
+        const isAi = !!tk.ai;
+        const hasAi = isAi && !!po.ai && m === po.stage || (isAi && po.ai && m < po.stage);
+        const evDone = st === 'done' || (isAi && po.ai === 'fail');
+        return {
+          title: tk.t, owner: tk.o === 'KEM' ? po.kem + ' (KEM)' : tk.o, due: po.due[m], isEx: false, reason: '', isAi,
+          evText: evDone ? 'Attached: ' + tk.ev : 'Awaiting: ' + tk.ev, evStyle: evDone ? 'color:#1E47C2;font-weight:500' : 'color:#5B6270',
+          st, chip: this.chip(st), statusText: this.label(st, po), subs,
+          hasAi: !!hasAi, ai: hasAi ? this.aiResult(po.ai) : { drums: [], checks: [] }
+        };
+      });
+      const exs = (po.ex || []).filter(x => x.m === m).map(x => ({
+        title: x.title, owner: x.owner, due: x.due, isEx: true, reason: x.reason, isAi: false,
+        evText: x.st === 'done' ? 'Attached: note + photos' : 'Awaiting update', evStyle: x.st === 'done' ? 'color:#1E47C2;font-weight:500' : 'color:#5B6270',
+        st: x.st, chip: this.chip(x.st), statusText: x.st === 'overdue' ? 'Overdue 1d' : this.label(x.st, po), subs: [], hasAi: false, ai: { drums: [], checks: [] }
+      }));
+      const cus = (S.custom[key] || []).map(x => ({
+        title: x.title, owner: x.owner, due: x.due, isEx: x.ex, reason: 'Added by KEM', isAi: false,
+        evText: 'Awaiting update', evStyle: 'color:#5B6270', st: 'open', chip: this.chip('open'), statusText: 'To do', subs: [], hasAi: false, ai: { drums: [], checks: [] }
+      }));
+      const tasks = base.concat(exs, cus);
+      const doneN = tasks.filter(t => t.statusText === '✓ Done').length;
+      let rollup = doneN + ' of ' + tasks.length + ' actions done';
+      if (po.vendors.length > 1 && m === 1) {
+        const r = po.vendors.filter(v => v.ready);
+        rollup = r.length + ' of ' + po.vendors.length + ' vendors ready · ' + this.fmtKg(r.reduce((a, v) => a + v.qty, 0)) + ' / ' + this.fmtKg(po.qty);
+      }
+      const s = m < po.stage ? 'done' : (m === po.stage ? (po.delay > 0 ? 'overdue' : 'active') : 'upcoming');
+      const isOpen = !!S.open[m];
+      return {
+        num: m + 1, name: n, due: po.due[m], rollup, tasks, s,
+        chip: this.chip(s), statusText: s === 'done' ? '✓ Done' : s === 'overdue' ? delayText(po.delay) : s === 'active' ? 'In progress' : 'Upcoming',
+        headBg: s === 'overdue' ? 'background:#FFF8F3' : s === 'active' ? 'background:#F6F8FF' : '',
+        open: isOpen, caret: isOpen ? '▾' : '▸',
+        toggle: () => this.setState({ open: Object.assign({}, S.open, { [m]: !isOpen }) }),
+        editing: S.editing, notEditing: !S.editing,
+        rename: (e) => { const arr = names(po.id).slice(); arr[m] = e.target.value; this.setState({ names: Object.assign({}, S.names, { [po.id]: arr }) }); },
+        adding: S.adding === key, notAdding: S.adding !== key,
+        startAdd: () => this.setState({ adding: key, dTitle: '', dDue: po.due[m], dEx: true })
+      };
+    });
+
+    // ---------- Flow (node) view ----------
+    const COL = 236, X0 = 64, NTOP = 40, NW = 182, NH = 72, CW = 176;
+    const SC = { done: '#3D4452', active: '#2B54D6', overdue: '#E0661F', open: '#AEB4BE', upcoming: '#C3C8D0' };
+    const TXT = { done: 'color:#3D4452', active: 'color:#1E47C2', overdue: 'color:#B4410B', open: 'color:#5B6270', upcoming: 'color:#5B6270' };
+    const conns = [], dots = [], fnodes = [], ftasks = [], fplus = [], fout = [];
+    const seg = (x1, y1, x2, y2, color, dash, curve) => {
+      const mx0 = Math.min(x1, x2), my0 = Math.min(y1, y2);
+      const w = Math.max(Math.abs(x2 - x1), 1), h = Math.max(Math.abs(y2 - y1), 1);
+      const ax = x1 - mx0, ay = y1 - my0, bx = x2 - mx0, by = y2 - my0;
+      let d;
+      if (curve) { const cx = (ax + bx) / 2; d = 'M ' + ax + ' ' + ay + ' C ' + cx + ' ' + ay + ', ' + cx + ' ' + by + ', ' + bx + ' ' + by; }
+      else d = 'M ' + ax + ' ' + ay + ' L ' + bx + ' ' + by;
+      conns.push({ x: mx0, y: my0, w, h, vb: '0 0 ' + w + ' ' + h, d, color, dash: dash ? '5 5' : 'none' });
+    };
+    const dot = (x, y, color) => dots.push({ x: x - 4, y: y - 4, color });
+    const selS = S.sel || {};
+    const ring = 'box-shadow:0 0 0 4px rgba(43,84,214,.22)';
+    let maxY = S.expanded ? 400 : 0, ai = null;
+    seg(50, NTOP + NH / 2, X0 + 18, NTOP + NH / 2, '#8A919D', false); dot(X0 + 18, NTOP + NH / 2, '#8A919D');
+    if (!S.expanded) maxY = NTOP + NH + 56;
+    out.ms.forEach((mi, m) => {
+      const s = mi.s;
+      const colL = X0 + m * COL, nx = colL + 18, cy = NTOP + NH / 2;
+      fnodes.push({
+        x: nx, y: NTOP, num: 'M' + (m + 1), name: mi.name, icon: ICONS[m],
+        border: s === 'upcoming' ? '#CBD0D8' : SC[s],
+        iconBg: s === 'overdue' ? '#FFF1E8' : s === 'active' ? '#EAF0FF' : '#EEF0F3',
+        iconColor: s === 'overdue' ? '#B4410B' : s === 'active' ? '#2B54D6' : '#3D4452',
+        badge: s === 'done' ? 'background:#3D4452;color:#fff' : s === 'overdue' ? 'background:#E0661F;color:#fff' : s === 'active' ? 'background:#2B54D6;color:#fff' : 'background:#fff;color:#5B6270;border:1px solid #DDE1E7',
+        badgeText: mi.statusText,
+        selStyle: selS.kind === 'ms' && selS.m === m ? ring : '',
+        pick: () => this.setState({ sel: { kind: 'ms', m }, adding: null })
+      });
+      if (m < 4) {
+        const ns = out.ms[m + 1].s;
+        const c = ns === 'upcoming' ? '#B9BFC9' : SC[ns];
+        seg(nx + NW, cy, nx + COL, cy, c, ns === 'upcoming');
+        dot(nx + NW, cy, '#8A919D'); dot(nx + COL, cy, '#8A919D');
+      }
+      if (!S.expanded) return;
+      const xt = nx + 16, trunkC = s === 'upcoming' ? '#C3C8D0' : (s === 'overdue' ? '#E0661F' : s === 'active' ? '#2B54D6' : '#3D4452');
+      let prev = NTOP + NH, y = NTOP + NH + 30;
+      dot(xt, prev, '#8A919D');
+      mi.tasks.forEach((t, k) => {
+        const lines = Math.ceil(t.title.length / 18);
+        const h = 24 + 15 + 4 + lines * 17 + 4 + 15 + (t.isEx ? 22 : 0) + (t.isAi ? 22 : 0) + t.subs.length * 21;
+        const cx = colL + 52, mid = y + 22;
+        seg(xt, prev, xt, mid, trunkC, s === 'upcoming');
+        const stubC = t.isEx ? '#E0661F' : (t.st === 'upcoming' || t.st === 'open' ? '#B9BFC9' : SC[t.st]);
+        seg(xt, mid, cx, mid, stubC, t.isEx || t.st === 'upcoming');
+        dot(cx, mid, stubC);
+        ftasks.push({
+          x: cx, y, h, title: t.title, owner: t.owner, due: t.due, statusText: t.statusText, stColor: TXT[t.st] || TXT.open,
+          isEx: t.isEx, reason: t.reason, isAi: t.isAi,
+          subs: t.subs.map(sb => ({ title: sb.title, statusText: sb.statusText, stColor: TXT[sb.st] || TXT.open })),
+          border: t.isEx ? '#E0661F' : t.isAi ? '#2B54D6' : (t.st === 'done' ? '#9AA1AD' : t.st === 'upcoming' || t.st === 'open' ? '#D5D9E0' : SC[t.st]),
+          bstyle: t.isEx ? 'dashed' : 'solid',
+          selStyle: selS.kind === 'task' && selS.m === m && selS.k === k ? ring : '',
+          pick: () => this.setState({ sel: { kind: 'task', m, k }, adding: null })
+        });
+        if (t.isAi) ai = { x: cx + CW, y: mid };
+        prev = mid; y += h + 14;
+      });
+      seg(xt, prev, xt, y + 6, '#C3C8D0', true);
+      const key = po.id + ':' + m;
+      fplus.push({ x: xt - 13, y: y + 6, label: mi.name, pick: () => this.setState({ sel: { kind: 'add', m }, adding: key, dTitle: '', dDue: po.due[m], dEx: true }) });
+      maxY = Math.max(maxY, y + 50);
+    });
+    if (ai) {
+      const ox = X0 + 5 * COL + 40;
+      const P = 'M5 12l5 5L20 7', F = 'M12 3l10 18H2z M12 10v5 M12 18h.01';
+      const run = po.ai, pass = run === 'pass', fail = run === 'fail';
+      const outs = [
+        { y: ai.y - 100, on: pass, tag: 'IF PASS', title: 'Close action · attach photos', sub: pass ? 'Ran 12 Dec, 06:42 ET' : 'Not triggered', icon: P,
+          border: pass ? '#2B54D6' : '#CBD0D8', iconBg: pass ? '#EAF0FF' : '#EEF0F3', iconColor: pass ? '#2B54D6' : '#8A919D', tagStyle: 'color:#1E47C2' },
+        { y: ai.y + 20, on: fail, tag: 'IF FAIL', title: 'Alert KEM + 3PL · block dispatch', sub: fail ? 'Ran 11 Dec, 14:06 ET' : 'Not triggered', icon: F,
+          border: fail ? '#E0661F' : '#CBD0D8', iconBg: fail ? '#FFF1E8' : '#EEF0F3', iconColor: fail ? '#B4410B' : '#8A919D', tagStyle: 'color:#B4410B' }
+      ];
+      outs.forEach(o => {
+        const c = o.on ? o.border : '#C3C8D0';
+        seg(ai.x, ai.y, ox, o.y + 40, c, !o.on, true);
+        dot(ai.x, ai.y, '#8A919D'); dot(ox, o.y + 40, c);
+        fout.push({ x: ox, y: o.y, tag: o.tag, title: o.title, sub: o.sub, icon: o.icon, border: o.border, iconBg: o.iconBg, iconColor: o.iconColor,
+          tagStyle: o.tagStyle, bstyle: o.on ? 'solid' : 'dashed', dim: run && !o.on ? 'opacity:0.55' : '' });
+        maxY = Math.max(maxY, o.y + 120);
+      });
+    }
+    out.fconn = conns; out.fdots = dots; out.fnodes = fnodes; out.ftasks = ftasks; out.fplus = fplus; out.fout = fout;
+    out.fw = X0 + 5 * COL + 300; out.fh = maxY;
+
+    // ---------- Side panel ----------
+    const blankAi = { drums: [], checks: [] };
+    let sel = { kicker: '', title: '', isTask: false, isMs: false, isAdd: false, ai: blankAi, subs: [], tasks: [] };
+    if (selS.kind === 'task' && out.ms[selS.m] && out.ms[selS.m].tasks[selS.k]) {
+      const t = out.ms[selS.m].tasks[selS.k];
+      sel = Object.assign({}, sel, { isTask: true, kicker: 'M' + (selS.m + 1) + ' · ' + out.ms[selS.m].name, title: t.title, chip: t.chip, statusText: t.statusText,
+        owner: t.owner, due: t.due, evText: t.evText, evStyle: t.evStyle, isEx: t.isEx, reason: t.reason, subs: t.subs, hasSubs: t.subs.length > 0,
+        hasAi: t.hasAi, ai: t.hasAi ? t.ai : blankAi });
+    } else if (selS.kind === 'ms' && out.ms[selS.m]) {
+      const mi = out.ms[selS.m], key = po.id + ':' + selS.m;
+      sel = Object.assign({}, sel, { isMs: true, kicker: 'Milestone M' + mi.num, title: mi.name, chip: mi.chip, statusText: mi.statusText, due: mi.due, rollup: mi.rollup,
+        tasks: mi.tasks, startAdd: () => this.setState({ sel: { kind: 'add', m: selS.m }, adding: key, dTitle: '', dDue: po.due[selS.m], dEx: true }) });
+    } else if (selS.kind === 'add' && out.ms[selS.m]) {
+      sel = Object.assign({}, sel, { isAdd: true, kicker: 'New action · M' + (selS.m + 1), title: out.ms[selS.m].name });
+    }
+    out.sel = sel; out.hasSel = !!S.sel;
+    return out;
+  }
+}
+
+window.__start(Component);
+</script>
+</body>
+</html>
