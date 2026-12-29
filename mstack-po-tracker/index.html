@@ -1211,8 +1211,8 @@ class Component extends window.DCLogic {
       };
     });
     out.chatSuggest = (S.view === 'detail'
-      ? ['Why is ' + po.id + ' late?', 'What is still open in M5 - ' + nm[4] + '?', 'Add an action to M5 - ' + nm[4] + ': call the customer, owner Maria, due 16 Dec']
-      : ['Which POs are delayed and why?', 'Which POs are at customs?', 'Who owns the most open actions?']).map(q => ({ text: q, pick: () => sendChat(q) }));
+      ? ['Why is this PO late?', 'What is stuck at the US port?', 'What still needs to happen before delivery?']
+      : ['What is stuck at the US port?', 'Which orders are running late?', 'What needs my attention today?']).map(q => ({ text: q, pick: () => sendChat(q) }));
     out.chatMsgs = S.chatMsgs.map((x, i) => {
       const pending = x.edits && x.edits.length > 0 && !x.applied && !x.dismissed;
       return {
