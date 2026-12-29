@@ -33,6 +33,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
       <div style="font-weight: 600; font-size: 15px">MStack · PO Tracker</div>
     </div>
     <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: #C9CED8">
+      <button type="button" onClick="{{toIntro}}" style="border: 1px solid #3A3F4A; background: transparent; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer">About this prototype</button>
       <span>Sun, 13 Dec 2026</span>
       <span style="padding: 4px 10px; border: 1px solid #3A3F4A; border-radius: 999px">KEM view · Ananya Rao</span>
     </div>
@@ -40,6 +41,70 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
 </header>
 
 <main style="max-width: 1280px; margin: 0 auto; padding: 28px 32px 64px; box-sizing: border-box">
+
+<template data-if value="{{isIntro}}" hint-placeholder-val="{{ false }}">
+  <article style="max-width: 860px; margin: 0 auto; background: #fff; border: 2px solid #3D4452; border-radius: 16px; padding: 36px 40px; box-sizing: border-box; line-height: 1.6; font-size: 15px; color: #2A2E36">
+    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: #2B54D6">READ THIS FIRST · 3 MINUTES</div>
+    <h1 style="margin: 8px 0 0; font-size: 30px; line-height: 1.2; color: #14171C">MStack PO Tracker: the thinking behind the prototype</h1>
+
+    <h2 style="margin: 30px 0 8px; font-size: 19px; color: #14171C">Why: the problem at MStack</h2>
+    <p style="margin: 0 0 10px">MStack's purchase orders are long journeys with many hands, and today no one has a single view of where each one stands.</p>
+    <p style="margin: 0 0 10px">Every order moves through vendors, labs, freight, customs, a warehouse and the customer, across two time zones, with a different owner at each step. Updates live in emails, calls and chats, so small misses go unnoticed until they turn into delays, penalties or unhappy customers.</p>
+    <p style="margin: 0">The process also varies by order and is still changing, so a rigid, fixed workflow would not hold.</p>
+
+    <h2 style="margin: 30px 0 8px; font-size: 19px; color: #14171C">What: the product</h2>
+    <p style="margin: 0 0 10px">The PO Tracker is a workflow canvas where one owner runs each purchase order as a chain of milestones and actions, and people and AI agents share the work. It has two screens:</p>
+    <ul style="margin: 0; padding-left: 22px">
+      <li style="margin-bottom: 6px"><b>PO detail.</b> One PO drawn as a flow, in the style of workflow tools such as n8n: milestones in a row, actions hanging under each, exceptions branching off in orange, and an AI action with pass and fail paths. A List view shows the same data as rows.</li>
+      <li><b>Summary of All POs.</b> How many POs are active, on time and delayed, where they sit across the five milestones, and a table of every PO sorted by days late.</li>
+    </ul>
+
+    <h2 style="margin: 30px 0 8px; font-size: 19px; color: #14171C">How: the design choices</h2>
+    <p style="margin: 0 0 10px">The design rests on one owner per PO and a structure loose enough to change without rebuilding the product.</p>
+    <p style="margin: 14px 0 6px; font-weight: 700; color: #14171C">The structure of a PO</p>
+    <p style="margin: 0 0 10px">For this prototype, the entire PO journey, from PO creation to the customer acknowledging delivery, is divided into 5 milestones: PO confirmed, Shipped from vendor, Arrived and cleared at US port, Received and relabelled at MStack, and Delivered to customer.</p>
+    <ol style="margin: 0; padding-left: 22px">
+      <li style="margin-bottom: 4px"><b>PO</b>, owned by one KEM.</li>
+      <li style="margin-bottom: 4px"><b>Milestones</b>, at most 5. The defaults are PO confirmed, Shipped from vendor, Arrived and cleared at US port, Received and relabelled at MStack, and Delivered to customer. The KEM can rename, add or remove them per PO.</li>
+      <li style="margin-bottom: 4px"><b>Actions</b> under each milestone, each with an owner, a deadline and the evidence that proves it is done.</li>
+      <li><b>Sub-actions</b> where needed, such as one per vendor when an order is split.</li>
+    </ol>
+    <p style="margin: 16px 0 6px; font-weight: 700; color: #14171C">Why it works this way</p>
+    <ul style="margin: 0; padding-left: 22px">
+      <li style="margin-bottom: 4px"><b>One owner.</b> A single KEM per PO replaces the weekly hunt for who dropped what.</li>
+      <li style="margin-bottom: 4px"><b>Flexible milestones and actions.</b> The process varies by order and is still changing, so the KEM shapes each PO instead of the product fixing the steps.</li>
+      <li style="margin-bottom: 4px"><b>Exceptions as extra actions.</b> When something goes wrong, the KEM adds actions under the affected milestone. They show in orange, so a troubled PO stands out at a glance.</li>
+      <li style="margin-bottom: 4px"><b>Evidence closes an action.</b> An action is done when its proof is attached (a vendor acknowledgement, a bill of lading, a weigh slip), not when someone ticks a box.</li>
+      <li><b>People and AI as interchangeable steps.</b> Any action can be done by a person or an agent. The prototype shows one: an AI check of warehouse loading photos that catches a wrong drum and holds the truck before it leaves.</li>
+    </ul>
+
+    <h2 style="margin: 30px 0 8px; font-size: 19px; color: #14171C">V1 now, V2 next</h2>
+    <p style="margin: 0 0 12px">V1 gives structure and visibility with manual updates; V2 lets agents feed and check that structure automatically.</p>
+    <div style="overflow-x: auto">
+      <table class="t" style="min-width: 560px; border: 1px solid #E3E6EB; border-radius: 10px">
+        <thead><tr><th scope="col" style="width: 16%"><br></th><th scope="col" style="width: 42%">V1 (this prototype)</th><th scope="col" style="width: 42%">V2 (next)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" style="text-align: left; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">Updates</th><td>The KEM logs each update by hand</td><td>Agents read emails, WhatsApp messages and documents and update actions</td></tr>
+          <tr><th scope="row" style="text-align: left; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">Exceptions</th><td>The KEM adds actions by hand</td><td>Repeat exceptions become ready-made playbooks</td></tr>
+          <tr><th scope="row" style="text-align: left; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid #EEF0F3">AI</th><td>One example: loading photo check, shown with pre-run results</td><td>Photos arrive from WhatsApp and are checked live, plus more agents</td></tr>
+          <tr><th scope="row" style="text-align: left; font-size: 14px; padding: 12px 16px">Screens</th><td>MStack's internal view</td><td>Vendor screens and a customer "where is my order" view</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin: 30px 0 8px; font-size: 19px; color: #14171C">Questions to keep in mind</h2>
+    <ol style="margin: 0; padding-left: 22px">
+      <li style="margin-bottom: 4px"><b>Is it clear where a PO stands, and why it is late, within a few seconds of opening it?</b></li>
+      <li style="margin-bottom: 4px"><b>Would a KEM keep this up to date by hand in V1,</b> or does it need the V2 automation to be used at all?</li>
+      <li><b>Which manual step would you hand to an AI agent next</b> after the loading photo check?</li>
+    </ol>
+
+    <div style="margin-top: 32px; padding-top: 22px; border-top: 1px solid #EEF0F3; display: flex; flex-wrap: wrap; gap: 14px; align-items: center">
+      <button type="button" onClick="{{startProto}}" style="height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: #2B54D6; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer">Open the prototype →</button>
+      <span style="font-size: 13px; color: #5B6270">All data is made up. Best viewed on a laptop or desktop.</span>
+    </div>
+  </article>
+</template>
 
 <template data-if value="{{isList}}" hint-placeholder-val="{{ true }}">
   <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px">
@@ -569,7 +634,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
 class Component extends window.DCLogic {
   constructor(props) {
     super(props);
-    this.state = { showIntro: true, view: 'detail', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
+    this.state = { showIntro: false, view: 'intro', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
   }
   data() {
     return [
@@ -695,6 +760,9 @@ class Component extends window.DCLogic {
       flowBtn: S.mode === 'flow' ? 'background:#fff;color:#14171C;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#5B6270',
       listBtn: S.mode === 'list' ? 'background:#fff;color:#14171C;box-shadow:0 1px 2px rgba(0,0,0,.08)' : 'background:transparent;color:#5B6270',
       closeSel: () => this.setState({ sel: null, adding: null }),
+      isIntro: S.view === 'intro',
+      startProto: () => { this.setState({ view: 'detail', poId: 'MS-2614', showIntro: true, expanded: false, hdrOpen: false, sel: null, mode: 'flow', open: { 4: true } }); try { window.scrollTo(0, 0); } catch (e) {} },
+      toIntro: () => { this.setState({ view: 'intro', showIntro: false, sel: null }); try { window.scrollTo(0, 0); } catch (e) {} },
       showIntro: S.showIntro, closeIntro: () => this.setState({ showIntro: false }),
       toggleHdr: () => this.setState({ hdrOpen: !S.hdrOpen }), hdrOpen: S.hdrOpen, hdrSym: S.hdrOpen ? '−' : '+',
       hdrLabel: S.hdrOpen ? 'Hide PO details' : 'Show PO details',
