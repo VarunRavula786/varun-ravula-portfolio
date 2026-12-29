@@ -524,6 +524,73 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
 </template>
 
 </main>
+<template data-if value="{{chatClosed}}" hint-placeholder-val="{{ false }}">
+  <button type="button" onClick="{{openChat}}" style="position: fixed; right: 24px; bottom: 24px; z-index: 44; height: 52px; padding: 0 20px 0 16px; border-radius: 999px; border: 0; background: #14171C; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 28px rgba(20,23,28,0.28)">
+    <span style="width: 28px; height: 28px; border-radius: 8px; background: #2B54D6; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z M12 8V4 M9 13h.01 M15 13h.01"></path></svg>
+    </span>
+    Ask the PO assistant
+  </button>
+</template>
+<template data-if value="{{chatOpen}}" hint-placeholder-val="{{ false }}">
+  <section aria-label="PO assistant" style="position: fixed; right: 24px; bottom: 24px; z-index: 45; width: 400px; max-width: calc(100vw - 48px); height: 580px; max-height: calc(100vh - 48px); background: #fff; border: 2px solid #3D4452; border-radius: 16px; box-shadow: 0 18px 44px rgba(20,23,28,0.25); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #EEF0F3">
+      <span style="width: 32px; height: 32px; border-radius: 9px; background: #2B54D6; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z M12 8V4 M9 13h.01 M15 13h.01"></path></svg>
+      </span>
+      <div style="flex: 1; min-width: 0">
+        <div style="font-size: 15px; font-weight: 700">PO assistant</div>
+        <div style="font-size: 12px; color: #5B6270">Ask about the POs on screen, or ask it to change the flow</div>
+      </div>
+      <button type="button" onClick="{{closeChat}}" aria-label="Close assistant" style="width: 34px; height: 34px; border-radius: 8px; border: 1px solid #E3E6EB; background: #fff; cursor: pointer; flex: none">✕</button>
+    </div>
+    <div id="chat-log" style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFC">
+      <template data-if value="{{chatEmpty}}" hint-placeholder-val="{{ true }}">
+        <div style="font-size: 13px; color: #5B6270; margin-bottom: 2px">Try one of these:</div>
+        <template data-for list="{{chatSuggest}}" as="q" hint-placeholder-count="3">
+          <button type="button" onClick="{{q.pick}}" style="text-align: left; border: 1px solid #DDE1E7; background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #14171C; cursor: pointer">{{q.text}}</button>
+        </template>
+      </template>
+      <template data-for list="{{chatMsgs}}" as="cm" hint-placeholder-count="0">
+        <template data-if value="{{cm.isUser}}" hint-placeholder-val="{{ false }}">
+          <div style="align-self: flex-end; max-width: 85%; background: #2B54D6; color: #fff; border-radius: 12px 12px 4px 12px; padding: 9px 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap">{{cm.text}}</div>
+        </template>
+        <template data-if value="{{cm.isBot}}" hint-placeholder-val="{{ false }}">
+          <div style="align-self: flex-start; max-width: 92%; display: flex; flex-direction: column; gap: 8px">
+            <template data-if value="{{cm.hasText}}" hint-placeholder-val="{{ true }}">
+              <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 12px 12px 12px 4px; padding: 9px 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; color: #14171C">{{cm.text}}</div>
+            </template>
+            <template data-if value="{{cm.hasEdits}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #fff; border: 2px solid #2B54D6; border-radius: 12px; padding: 10px 12px">
+                <div style="font-size: 11px; font-weight: 700; color: #1E47C2; letter-spacing: 0.04em">PROPOSED CHANGE</div>
+                <template data-for list="{{cm.editLines}}" as="el" hint-placeholder-count="1">
+                  <div style="font-size: 13px; margin-top: 6px; color: #14171C">• {{el}}</div>
+                </template>
+                <div style="display: flex; gap: 8px; margin-top: 10px">
+                  <button type="button" onClick="{{cm.apply}}" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 0; background: #2B54D6; color: #fff; font-weight: 600; font-size: 13px; cursor: pointer">Apply</button>
+                  <button type="button" onClick="{{cm.dismiss}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #CBD0D8; background: #fff; font-size: 13px; cursor: pointer">Cancel</button>
+                </div>
+              </div>
+            </template>
+            <template data-if value="{{cm.hasNote}}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 12px; font-weight: 600; color: #5B6270">{{cm.note}}</div>
+            </template>
+          </div>
+        </template>
+      </template>
+      <template data-if value="{{chatBusy}}" hint-placeholder-val="{{ false }}">
+        <div style="align-self: flex-start; font-size: 13px; color: #5B6270; background: #fff; border: 1px solid #E3E6EB; border-radius: 12px; padding: 8px 12px">Thinking…</div>
+      </template>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 12px; border-top: 1px solid #EEF0F3">
+      <label style="flex: 1; min-width: 0; display: flex">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message the PO assistant</span>
+        <input value="{{chatDraft}}" onChange="{{onChatDraft}}" onKeyDown="{{chatKey}}" placeholder="Ask, or say what to change…" style="flex: 1; min-width: 0; height: 40px; box-sizing: border-box">
+      </label>
+      <button type="button" onClick="{{sendChat}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #14171C; color: #fff; font-weight: 600; cursor: pointer">Send</button>
+    </div>
+  </section>
+</template>
 <template data-if value="{{showIntro}}" hint-placeholder-val="{{ false }}">
   <div style="position: fixed; inset: 0; background: rgba(20,23,28,0.45); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 50">
     <div role="dialog" aria-modal="true" aria-labelledby="intro-title" style="position: relative; width: 100%; max-width: 460px; background: #fff; border-radius: 16px; border: 2px solid #3D4452; padding: 28px 28px 24px; box-sizing: border-box; box-shadow: 0 20px 50px rgba(0,0,0,0.25)">
@@ -630,6 +697,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
     scrolls.forEach(([i, l, t]) => { if (now[i]) { now[i].scrollLeft = l; now[i].scrollTop = t; } });
     if (fIdx >= 0 && now[fIdx] && now[fIdx].focus) { now[fIdx].focus(); if (sel && sel[0] != null) try { now[fIdx].setSelectionRange(sel[0], sel[1]); } catch (x) {} }
     window.scrollTo(0, wy);
+    if (comp.componentDidUpdate) try { comp.componentDidUpdate(); } catch (x) {}
   }
   window.__start = function(C){ comp = new C({}); draw(); };
 })();
@@ -639,7 +707,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
 class Component extends window.DCLogic {
   constructor(props) {
     super(props);
-    this.state = { showIntro: false, view: 'intro', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
+    this.state = { chatOpen: false, chatMsgs: [], chatDraft: '', chatBusy: false, ov: {}, showIntro: false, view: 'intro', mode: 'flow', sel: null, expanded: false, hdrOpen: false, poId: 'MS-2614', filter: 'all', open: { 4: true }, editing: false, names: {}, adding: null, dTitle: '', dOwner: 'Maria · Logistics US', dDue: '', dEx: true, custom: {} };
   }
   data() {
     return [
@@ -728,6 +796,7 @@ class Component extends window.DCLogic {
       summary: 'D09 belongs to another order, D12 label unreadable; dispatch blocked, KEM alerted.',
       action: 'Alert sent to KEM and Harbor 3PL at 14:06 ET. "Shipped from MStack" blocked until reload is verified.', actionStyle: 'color:#B4410B' };
   }
+  componentDidUpdate() { try { const el = document.getElementById('chat-log'); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} }
   renderVals() {
     const S = this.state;
     const POS = this.data();
@@ -824,7 +893,7 @@ class Component extends window.DCLogic {
       };
     });
 
-    out.ms = nm.map((n, m) => {
+    const msFor = (po) => names(po.id).map((n, m) => {
       const key = po.id + ':' + m;
       const base = this.tpl(po, m).map((tk, i) => {
         const st = this.stat(po, m, i);
@@ -855,10 +924,21 @@ class Component extends window.DCLogic {
         st: x.st, chip: this.chip(x.st), statusText: x.st === 'overdue' ? 'Overdue 1d' : this.label(x.st, po), subs: [], hasAi: false, ai: { drums: [], checks: [] }
       }));
       const cus = (S.custom[key] || []).map(x => ({
-        title: x.title, owner: x.owner, due: x.due, isEx: x.ex, reason: 'Added by KEM', isAi: false,
+        title: x.title, owner: x.owner, due: x.due, isEx: x.ex, reason: x.reason || 'Added by KEM', isAi: false,
         evText: 'Awaiting update', evStyle: 'color:#5B6270', st: 'open', chip: this.chip('open'), statusText: 'To do', subs: [], hasAi: false, ai: { drums: [], checks: [] }
       }));
       const tasks = base.concat(exs, cus);
+      const ovs = S.ov || {};
+      tasks.forEach(t => {
+        const o = ovs[po.id + ':' + m + ':' + t.title.toLowerCase()];
+        if (!o) return;
+        if (o.owner) t.owner = o.owner;
+        if (o.due) t.due = o.due;
+        if (o.st) {
+          t.st = o.st; t.chip = this.chip(o.st); t.statusText = o.st === 'overdue' ? 'Overdue' : this.label(o.st, po);
+          if (o.st === 'done') { t.evText = t.evText.replace('Awaiting: ', 'Attached: ').replace('Awaiting update', 'Attached: update'); t.evStyle = 'color:#1E47C2;font-weight:500'; }
+        }
+      });
       const doneN = tasks.filter(t => t.statusText === '✓ Done').length;
       let rollup = doneN + ' of ' + tasks.length + ' actions done';
       if (po.vendors.length > 1 && m === 1) {
@@ -866,9 +946,13 @@ class Component extends window.DCLogic {
         rollup = r.length + ' of ' + po.vendors.length + ' vendors ready · ' + this.fmtKg(r.reduce((a, v) => a + v.qty, 0)) + ' / ' + this.fmtKg(po.qty);
       }
       const s = m < po.stage ? 'done' : (m === po.stage ? (po.delay > 0 ? 'overdue' : 'active') : 'upcoming');
+      return { num: m + 1, name: n, due: po.due[m], rollup, tasks, s, key, m };
+    });
+    out.ms = msFor(po).map(x => {
+      const m = x.m, key = x.key, s = x.s, n = x.name;
       const isOpen = !!S.open[m];
       return {
-        num: m + 1, name: n, due: po.due[m], rollup, tasks, s,
+        num: x.num, name: n, due: x.due, rollup: x.rollup, tasks: x.tasks, s,
         chip: this.chip(s), statusText: s === 'done' ? '✓ Done' : s === 'overdue' ? delayText(po.delay) : s === 'active' ? 'In progress' : 'Upcoming',
         headBg: s === 'overdue' ? 'background:#FFF8F3' : s === 'active' ? 'background:#F6F8FF' : '',
         open: isOpen, caret: isOpen ? '▾' : '▸',
@@ -985,7 +1069,105 @@ class Component extends window.DCLogic {
     } else if (selS.kind === 'add' && out.ms[selS.m]) {
       sel = Object.assign({}, sel, { isAdd: true, kicker: 'New action · M' + (selS.m + 1), title: out.ms[selS.m].name });
     }
-    out.sel = sel; out.hasSel = !!S.sel;
+    out.sel = sel; out.hasSel = !!S.sel && !S.chatOpen;
+    // ---------- AI assistant ----------
+    const ctx = () => ({
+      today: '13 Dec 2026',
+      screen: S.view === 'detail' ? 'PO detail for ' + po.id : 'Summary of all POs',
+      open_po: S.view === 'detail' ? po.id : null,
+      pos: POS.map(p => ({
+        id: p.id, customer: p.customer, location: p.loc, product: p.product, quantity_kg: p.qty, packing: p.pack,
+        need_by: p.needBy, kem: p.kem, delay_days: p.delay, delay_reason: p.reason || null,
+        vendors: p.vendors.map(v => v.name + ' (' + v.qty + ' kg)'), current_milestone: 'M' + (p.stage + 1) + ' ' + names(p.id)[p.stage],
+        milestones: msFor(p).map(x => ({
+          num: x.num, name: x.name, status: x.s, planned: x.due, progress: x.rollup,
+          actions: x.tasks.map(t => ({
+            title: t.title, owner: t.owner, due: t.due, status: t.st,
+            exception: t.isEx ? t.reason : undefined,
+            ai_check: t.hasAi ? t.ai.verdict + ': ' + t.ai.summary : undefined,
+            sub_actions: t.subs.length ? t.subs.map(sb => sb.title + ', ' + sb.qty + ', ' + sb.st) : undefined
+          }))
+        }))
+      }))
+    });
+    const describe = (e) => {
+      const ms = 'M' + e.milestone;
+      if (e.type === 'add_action') return 'Add "' + e.title + '" to ' + e.po + ' ' + ms + (e.owner ? ', owner ' + e.owner : '') + (e.due ? ', due ' + e.due : '') + (e.exception ? ' (exception)' : '');
+      if (e.type === 'rename_milestone') return 'Rename ' + e.po + ' ' + ms + ' to "' + e.name + '"';
+      if (e.type === 'update_action') {
+        const parts = [];
+        if (e.status) parts.push('status ' + e.status); if (e.owner) parts.push('owner ' + e.owner); if (e.due) parts.push('due ' + e.due);
+        return 'Update "' + e.action + '" in ' + e.po + ' ' + ms + ': ' + parts.join(', ');
+      }
+      return 'Unknown change';
+    };
+    const applyEdits = (idx) => {
+      const st = this.state, msg = st.chatMsgs[idx];
+      if (!msg || !msg.edits) return;
+      const custom = Object.assign({}, st.custom), nms = Object.assign({}, st.names), ov = Object.assign({}, st.ov || {});
+      let target = null;
+      msg.edits.forEach(e => {
+        const p = POS.find(x => x.id === e.po); const m = (e.milestone | 0) - 1;
+        if (!p || m < 0 || m > 4) return;
+        target = p.id;
+        if (e.type === 'add_action') {
+          const k = p.id + ':' + m;
+          custom[k] = (custom[k] || []).concat([{ title: e.title, owner: e.owner || p.kem + ' (KEM)', due: e.due || p.due[m], ex: !!e.exception, reason: e.reason || 'Added via assistant' }]);
+        } else if (e.type === 'rename_milestone' && e.name) {
+          const arr = (nms[p.id] || DEF).slice(); arr[m] = e.name; nms[p.id] = arr;
+        } else if (e.type === 'update_action') {
+          const list = msFor(p)[m].tasks; const want = String(e.action || '').toLowerCase();
+          const hit = list.find(t => t.title.toLowerCase() === want) || list.find(t => t.title.toLowerCase().includes(want) || want.includes(t.title.toLowerCase()));
+          if (!hit) return;
+          const k = p.id + ':' + m + ':' + hit.title.toLowerCase();
+          ov[k] = Object.assign({}, ov[k], e.status ? { st: e.status } : {}, e.owner ? { owner: e.owner } : {}, e.due ? { due: e.due } : {});
+        }
+      });
+      const msgs = st.chatMsgs.slice(); msgs[idx] = Object.assign({}, msg, { applied: true });
+      const patch = { custom, names: nms, ov, chatMsgs: msgs };
+      if (target && st.view === 'detail') Object.assign(patch, { poId: target, expanded: true });
+      this.setState(patch);
+    };
+    const sendChat = async (preset) => {
+      const st = this.state;
+      const text = (typeof preset === 'string' ? preset : st.chatDraft || '').trim();
+      if (!text || st.chatBusy) return;
+      const msgs = st.chatMsgs.concat([{ role: 'user', text }]);
+      this.setState({ chatMsgs: msgs, chatDraft: '', chatBusy: true });
+      let bot;
+      try {
+        const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: msgs.map(x => ({ role: x.role, content: x.text })), context: ctx() }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+        bot = { role: 'assistant', text: d.reply || '', edits: Array.isArray(d.edits) ? d.edits : [] };
+      } catch (err) {
+        bot = { role: 'assistant', text: 'I could not reach the assistant. It runs only on the live Vercel deployment' + (err && err.message ? ' (' + err.message + ').' : '.'), edits: [] };
+      }
+      this.setState({ chatMsgs: this.state.chatMsgs.concat([bot]), chatBusy: false });
+    };
+    out.notIntro = S.view !== 'intro';
+    out.chatOpen = S.chatOpen; out.chatClosed = !S.chatOpen && S.view !== 'intro';
+    out.openChat = () => this.setState({ chatOpen: true, sel: null });
+    out.closeChat = () => this.setState({ chatOpen: false });
+    out.chatDraft = S.chatDraft; out.chatBusy = S.chatBusy;
+    out.onChatDraft = (e) => this.setState({ chatDraft: e.target.value });
+    out.chatKey = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); } };
+    out.sendChat = () => sendChat();
+    out.chatEmpty = S.chatMsgs.length === 0;
+    out.chatSuggest = (S.view === 'detail'
+      ? ['Why is ' + po.id + ' late?', 'What is still open in M5?', 'Add an action to M5: call the customer, owner Maria, due 16 Dec']
+      : ['Which POs are delayed and why?', 'Which POs are at customs?', 'Who owns the most open actions?']).map(q => ({ text: q, pick: () => sendChat(q) }));
+    out.chatMsgs = S.chatMsgs.map((x, i) => {
+      const pending = x.edits && x.edits.length > 0 && !x.applied && !x.dismissed;
+      return {
+        isUser: x.role === 'user', isBot: x.role === 'assistant', text: x.text, hasText: !!x.text,
+        hasEdits: pending, editLines: (x.edits || []).map(describe),
+        apply: () => applyEdits(i),
+        dismiss: () => { const msgs = this.state.chatMsgs.slice(); msgs[i] = Object.assign({}, x, { dismissed: true }); this.setState({ chatMsgs: msgs }); },
+        hasNote: !!(x.applied || x.dismissed), note: x.applied ? 'Applied to the PO flow' : 'Change cancelled'
+      };
+    });
     return out;
   }
 }
