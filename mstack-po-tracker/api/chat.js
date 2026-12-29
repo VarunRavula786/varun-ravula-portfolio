@@ -122,7 +122,7 @@ module.exports = async function handler(req, res) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: systemPrompt(context), tools: TOOLS, tool_choice: { type: 'any' }, messages })
+      body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: systemPrompt(context), tools: TOOLS, messages })
     });
     const data = await r.json();
     if (!r.ok) return res.status(502).json({ error: (data && data.error && data.error.message) || 'The AI service returned an error' });
