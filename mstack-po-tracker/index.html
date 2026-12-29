@@ -569,7 +569,7 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
       </div>
     </template>
     <template data-if value="{{chatLive}}" hint-placeholder-val="{{ true }}">
-    <div id="chat-log" style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFC">
+    <div id="chat-log" style="position: relative; flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFC">
       <template data-if value="{{chatEmpty}}" hint-placeholder-val="{{ true }}">
         <div style="font-size: 13px; color: #5B6270; margin-bottom: 2px">Try one of these:</div>
         <template data-for list="{{chatSuggest}}" as="q" hint-placeholder-count="3">
@@ -584,6 +584,34 @@ input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px soli
           <div style="align-self: flex-start; max-width: 92%; display: flex; flex-direction: column; gap: 8px">
             <template data-if value="{{cm.hasText}}" hint-placeholder-val="{{ true }}">
               <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 12px 12px 12px 4px; padding: 9px 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; color: #14171C">{{cm.text}}</div>
+            </template>
+            <template data-if value="{{cm.hasAnswer}}" hint-placeholder-val="{{ false }}">
+              <div style="background: #fff; border: 1px solid #E3E6EB; border-radius: 12px 12px 12px 4px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px">
+                <div style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #14171C">{{cm.headline}}</div>
+                <template data-for list="{{cm.items}}" as="it" hint-placeholder-count="0">
+                  <div style="border: 1px solid #EEF0F3; border-left: 3px solid {{it.bar}}; border-radius: 8px; padding: 8px 10px; background: #FCFCFD">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+                      <template data-if value="{{it.hasPo}}" hint-placeholder-val="{{ false }}">
+                        <button type="button" onClick="{{it.openPo}}" title="Show on flow" style="border: 1px solid #C9D5F5; background: #EAF0FF; color: #1E47C2; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; cursor: pointer">{{it.po}} ↗</button>
+                      </template>
+                      <span style="padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; {{it.chip}}">{{it.statusText}}</span>
+                    </div>
+                    <div style="font-size: 13px; font-weight: 600; margin-top: 5px; color: #14171C">{{it.title}}</div>
+                    <template data-if value="{{it.hasMs}}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size: 11px; color: #5B6270; margin-top: 2px">{{it.milestone}}</div>
+                    </template>
+                    <template data-if value="{{it.hasMeta}}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size: 12px; color: #3D4452; margin-top: 2px">{{it.meta}}</div>
+                    </template>
+                    <template data-if value="{{it.hasNote}}" hint-placeholder-val="{{ false }}">
+                      <div style="font-size: 12px; color: #5B6270; margin-top: 3px">{{it.note}}</div>
+                    </template>
+                  </div>
+                </template>
+                <template data-if value="{{cm.hasFoot}}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size: 12px; color: #5B6270">{{cm.footnote}}</div>
+                </template>
+              </div>
             </template>
             <template data-if value="{{cm.hasEdits}}" hint-placeholder-val="{{ false }}">
               <div style="background: #fff; border: 2px solid #2B54D6; border-radius: 12px; padding: 10px 12px">
@@ -835,7 +863,14 @@ class Component extends window.DCLogic {
     this.saveChats(chats);
     this.setState(Object.assign({ chatMsgs: msgs, chats }, extra || {}));
   }
-  componentDidUpdate() { try { const el = document.getElementById('chat-log'); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} }
+  componentDidUpdate() {
+    try {
+      const el = document.getElementById('chat-log'); if (!el) return;
+      const n = el.children.length; if (n === this._chatN) return; this._chatN = n;
+      const last = el.lastElementChild; if (!last) return;
+      el.scrollTop = last.offsetHeight > el.clientHeight - 24 ? last.offsetTop - 12 : el.scrollHeight;
+    } catch (e) {}
+  }
   renderVals() {
     const S = this.state;
     const POS = this.data();
@@ -1180,7 +1215,7 @@ class Component extends window.DCLogic {
           body: JSON.stringify({ messages: msgs.map(x => ({ role: x.role, content: x.text })), context: ctx() }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
-        bot = { role: 'assistant', text: String(d.reply || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''), edits: Array.isArray(d.edits) ? d.edits : [] };
+        bot = { role: 'assistant', answer: d.answer && d.answer.headline ? d.answer : null, text: String(d.reply || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, ''), edits: Array.isArray(d.edits) ? d.edits : [] };
       } catch (err) {
         bot = { role: 'assistant', text: 'I could not reach the assistant. It runs only on the live Vercel deployment' + (err && err.message ? ' (' + err.message + ').' : '.'), edits: [] };
       }
@@ -1216,7 +1251,21 @@ class Component extends window.DCLogic {
     out.chatMsgs = S.chatMsgs.map((x, i) => {
       const pending = x.edits && x.edits.length > 0 && !x.applied && !x.dismissed;
       return {
-        isUser: x.role === 'user', isBot: x.role === 'assistant', text: x.text, hasText: !!x.text,
+        isUser: x.role === 'user', isBot: x.role === 'assistant', text: x.text, hasText: !!x.text && !x.answer,
+        hasAnswer: !!x.answer, headline: x.answer ? x.answer.headline : '',
+        hasFoot: !!(x.answer && x.answer.footnote), footnote: x.answer ? x.answer.footnote || '' : '',
+        items: (x.answer && Array.isArray(x.answer.items) ? x.answer.items : []).map(it => {
+          const sk = it.status === 'late' ? 'overdue' : it.status === 'on_time' ? 'active' : (it.status || 'open');
+          const lbl = { done: '✓ Done', active: 'In progress', open: 'To do', overdue: 'Overdue', upcoming: 'Upcoming', on_time: 'On time', late: 'Late' }[it.status] || 'To do';
+          const p = POS.find(q => q.id === it.po);
+          const meta = [it.owner, it.due ? 'due ' + it.due : ''].filter(Boolean).join(' · ');
+          return {
+            po: it.po || '', hasPo: !!p, title: it.title || '', chip: this.chip(sk), statusText: lbl,
+            milestone: it.milestone || '', hasMs: !!it.milestone, meta, hasMeta: !!meta, note: it.note || '', hasNote: !!it.note,
+            bar: sk === 'overdue' ? '#E0661F' : sk === 'active' ? '#2B54D6' : sk === 'done' ? '#3D4452' : '#CBD0D8',
+            openPo: () => { if (!p) return; this.setState({ view: 'detail', poId: p.id, mode: 'flow', expanded: true, sel: null, hdrOpen: false, open: { [p.stage]: true } }); }
+          };
+        }),
         hasEdits: pending, editLines: (x.edits || []).map(describe),
         apply: () => applyEdits(i),
         dismiss: () => { const msgs = this.state.chatMsgs.slice(); msgs[i] = Object.assign({}, x, { dismissed: true }); this.commitMsgs(msgs); },
